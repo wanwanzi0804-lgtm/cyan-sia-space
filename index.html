@@ -963,7 +963,7 @@ function defaultState() {
   };
 }
 /* 版本戳：每次推更新都会变。打开后每隔几分钟去网站上看一眼，有新的就自动换成新的（主屏幕版不会自己刷新） */
-const BUILD = '20261201163415';
+const BUILD = '20261201191229';
 function buildCheck() { if (location.protocol === 'file:' || !window.fetch) return; fetch(location.pathname + '?bc=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => { const m = t.match(/const BUILD = '([0-9]+)'/); if (!m || m[1] === BUILD || +m[1] < +BUILD) return;
     const busy = () => $('#modal').classList.contains('on') || UI.call || UI.vc || (document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName));
     const go = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(S, (k, v) => k.startsWith('_') ? undefined : v)); } catch (e) { } location.replace(location.pathname + '?v=' + m[1]); };
@@ -9268,6 +9268,7 @@ const REAL_GIGS = [
   ['CRAVITY', '2026-11-22', 14 * 60, 'CRAVITY EP [sonorous] 发售纪念 釜山公开签售（乐天百货釜山本店，前一天釜山演唱会）', { kind: 'sign', dur: 120, place: '乐天百货釜山本店' }],
   ['CRAVITY', '2026-11-29', null, 'CRAVITY EP [sonorous] 发售纪念 OFFLINE EVENT（香港 · KMStation）：线下签售 + 1:1 拍立得合影会', { kind: 'sign', dur: 210, tbd: 1, abroad: '香港' }],
   ['CRAVITY', '2026-11-29', null, '형준（亨俊）生日', { kind: 'bday' }],
+  ['CRAVITY', '2026-12-04', 16 * 60, 'Arirang TV〈K-POPCON〉提前录制（阿里郎音乐工作室，有粉丝在场）', { kind: 'show', dur: 105, arrive: 12 * 60 + 30 }],
   ['CRAVITY', '2026-12-04', 18 * 60, 'CRAVITY EP [sonorous] 发售纪念 线上签售（hellolive）', { kind: 'vsign', dur: 90 }],
   ['CRAVITY', '2026-12-04', 19 * 60 + 30, 'CRAVITY EP [sonorous] 发售纪念 线下签售（hellolive，地点只通知中签者）', { kind: 'sign', dur: 90 }],
   ['CRAVITY', '2026-12-04', 21 * 60 + 30, 'CRAVITY EP [sonorous] 发售纪念 视频通话签售 EVENT', { kind: 'vsign', dur: 120 }],
@@ -11449,6 +11450,8 @@ function srOfficial(dk) {
     if (x[2] == null) return [{ ...base, id: 'off' + dk, s: 11 * 60, e: 18 * 60, what: `${x[3]}（具体时间没公布：大概白天，前面有妆发、准备）`, share: .6, tbd: 1 }];
     const st = x[2], en = st + dur + jt(-8, 12), off = en + jt(12, 30);
     return [seg('offp', st - jt(165, 195), st, `${k === 'vsign' ? '视频签售' : '签售'}前准备：妆发、造型、通勤、后台准备`, .2), seg('off', st, en, `${x[3]}（${hhmm(st)} 开始）`, .6), seg('offw', en, off, '收尾，下班', .1)]; }
+  if (k === 'show') { const st = x[2], a0 = o.arrive || st - 210, en = st + (o.dur || 120) + jt(-5, 10);
+    return [seg('offa', a0, st - 30, '到电视台：妆发、造型、彩排', .2), seg('offb', st - 30, st, '候场', .1), seg('off', st, en, `${x[3]}（${hhmm(st)} 开始录）`, .6), seg('offw', en, Math.min(en + 15, 1440), '录完收尾', .1)]; }
   if (k === 'concert') { const st = x[2]; /* 演唱会当天：上午到场彩排 → 午饭 → 妆发 → 사운드체크（结束离开演最多一个半小时）→ 补妆热身待机 → 演出 → 后台收尾 → 回宿舍 / 酒店 */
     const r0 = o.arrive ? jt(o.arrive[0], o.arrive[1]) : st - jt(475, 490), a0 = o.arrive ? r0 - jt(40, 60) : st - jt(525, 555), l0 = Math.max(st - jt(320, 340), r0 + 90), m0 = Math.max(st - jt(262, 278), l0 + 45), sc0 = st - jt(118, 132), sc1 = st - jt(75, 92), en = st + (o.dur ? o.dur + jt(-3, 10) : jt(152, 182)), bk = en + jt(50, 68), home = bk + jt(45, 70);
     return [seg('offa', a0, r0, '起床出发，到场馆', .1, 'move'), seg('offr', r0, l0, `场馆彩排：舞台走位、音响检查（${x[3]}）`, .2), seg('offl', l0, m0, '午饭、休息', .2), seg('offm', m0, sc0, '妆发、服装、准备', .1), seg('offs', sc0, sc1, 'VIP 사운드체크（有粉丝在场）', .3), seg('offb', sc1, st, '补妆、换装、热身、候场', .1),
