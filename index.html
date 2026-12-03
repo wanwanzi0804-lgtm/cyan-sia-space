@@ -994,7 +994,7 @@ function defaultState() {
   };
 }
 /* 版本戳：每次推更新都会变。打开后每隔几分钟去网站上看一眼，有新的就自动换成新的（主屏幕版不会自己刷新） */
-const BUILD = '20261203194632';
+const BUILD = '20261203195714';
 function buildCheck() { if (location.protocol === 'file:' || !window.fetch) return; fetch(location.pathname + '?bc=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => { const m = t.match(/const BUILD = '([0-9]+)'/); if (!m || m[1] === BUILD || +m[1] < +BUILD) return;
     const busy = () => $('#modal').classList.contains('on') || UI.call || UI.vc || (document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName));
     const go = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(S, (k, v) => k.startsWith('_') ? undefined : v)); } catch (e) { } location.replace(location.pathname + '?v=' + m[1]); };
@@ -6418,7 +6418,7 @@ function vsPick(j) { const c = vsCur(), V = UI.vs; if (!c || V.after) return; co
 function vsNext() { const c = vsCur(), V = UI.vs; if (!c) return; const f = c.fans[V.i];
   if (V.st === 1 && V.after && !f.cut) { V.after = null; openModal(vsHTML(V.key)); return; }
   if (V.st >= 2 && !V.gap) { V.gap = 1; V.ft = 0; V.tidy = []; openModal(vsHTML(V.key)); return; } /* 挂断以后的小空窗：签这位粉丝的专辑、整理一下自己 */
-  if (V.gap) { lsSavePage(c, V.i, (V.pg || {})[V.i]); V.gap = 0; }
+  if (V.gap) { const k0 = c.key; lsSavePage(c, V.i, (V.pg || {})[V.i], () => { const W = UI.vs; if (W && W.key === k0 && W.i >= c.fans.length && $('.vs-room')) openModal(vsHTML(k0)); }); V.gap = 0; } /* 最后一张存好以后，结算页补上 */
   V.i++; V.st = 0; V.after = null; V.frzDone = 0; V.to = 0; V.ft = Date.now(); if (V.i >= c.fans.length) V.ft = 0; openModal(vsHTML(V.key)); }
 
 /* =========================================================
@@ -6540,10 +6540,15 @@ function lsPadTick() { const V = UI.vs; if (V) { const vp = $('#vs-pcv'); if (vp
   const L = UI.ls; if (!L) return; const p = $('#ls-pcv'); if (p) lsPadInit(p, L.prac || (L.prac = []), true); const cv = $('#ls-cv'); if (cv) { const pg = L.pg || (L.pg = {}); lsPadInit(cv, pg[L.i] || (pg[L.i] = []), true); } const rf = $('#ls-ref'); if (rf && S.profile.sigPad) lsPadInit(rf, S.profile.sigPad, false);
   const st = $('#ls-staff'); if (st && L.ft) { const s0 = (Date.now() - L.ft) / 1000, t = s0 >= 30 ? 'staff：다음 분 들어오실게요~\n（staff 在催下一位了）' : s0 >= 22 ? 'staff：마무리해 주세요~\n（快一点哦）' : ''; if (st.textContent !== t) st.textContent = t; } }
 setInterval(lsPadTick, 250);
-function lsSavePage(c, i, t1) { const L = UI.ls, t0 = t1 || ((L && L.pg) || {})[i]; if (!t0 || !t0.length) return; const W = 240, H = Math.round(240 * clamp(t0.ar || 1.29, .5, 2)), cv = document.createElement('canvas'); cv.width = W * 2; cv.height = H * 2; const x = cv.getContext('2d'); x.scale(2, 2); x.fillStyle = '#fffdfb'; x.fillRect(0, 0, W, H); x.fillStyle = 'rgba(0,0,0,.4)'; x.font = '600 13px Georgia,serif'; x.fillText('To.', 12, 25);
+function lsSavePage(c, i, t1, cb) { const L = UI.ls, t0 = t1 || ((L && L.pg) || {})[i]; if (!t0 || !t0.length) return; const W = 240, H = Math.round(240 * clamp(t0.ar || 1.29, .5, 2)), cv = document.createElement('canvas'); cv.width = W * 2; cv.height = H * 2; const x = cv.getContext('2d'); x.scale(2, 2); x.fillStyle = '#fffdfb'; x.fillRect(0, 0, W, H); x.fillStyle = 'rgba(0,0,0,.4)'; x.font = '600 13px Georgia,serif'; x.fillText('To.', 12, 25);
   x.lineCap = x.lineJoin = 'round'; x.strokeStyle = '#1d1a20'; x.lineWidth = 2.2; for (const t of t0) { if (t.length < 2) continue; x.beginPath(); x.moveTo(t[0] * W, t[1] * H); if (t.length === 2) x.lineTo(t[0] * W + .1, t[1] * H); for (let k = 2; k < t.length; k += 2) x.lineTo(t[k] * W, t[k + 1] * H); x.stroke(); }
-  const f = c.fans[i], rq = lsReq(c, i); cv.toBlob(async b => { if (!b) return; const mid = 'lsp' + uid(); try { await idbPut(mid, b); urlCache[mid] = URL.createObjectURL(b); (c.pages || (c.pages = [])).push({ u: f.u, req: rq ? rq[1] : '', mid }); save(); } catch (e) { } }, 'image/png'); }
+  const f = c.fans[i], rq = lsReq(c, i); cv.toBlob(async b => { if (!b) return; const mid = 'lsp' + uid(); try { await idbPut(mid, b); urlCache[mid] = URL.createObjectURL(b); (c.pages || (c.pages = [])).push({ u: f.u, req: rq ? rq[1] : '', mid }); save(); if (cb) cb(); } catch (e) { } }, 'image/png'); }
 /* 拖道具：按住拖到身上；也可以先点道具再点位置 */
+/* 签售小游戏里的按钮：手指一松开就算点到（签完名紧接着点，浏览器有时会把这一下 click 吞掉） */
+(() => { let d = null, x0 = 0, y0 = 0, synth = 0;
+  document.addEventListener('pointerdown', e => { const t = e.target.closest && e.target.closest('[data-act]'); d = t && t.closest('.vs-room, .ls-room') && !t.classList.contains('ls-drag') ? t : null; x0 = e.clientX; y0 = e.clientY; }, true);
+  document.addEventListener('pointerup', e => { const t = d; d = null; if (!t || !t.isConnected || Math.abs(e.clientX - x0) + Math.abs(e.clientY - y0) > 10) return; const u = e.target.closest && e.target.closest('[data-act]'); if (u !== t) return; synth = Date.now(); UI.fsTapEl = t; t.click(); }, true);
+  document.addEventListener('click', e => { if (e.isTrusted && synth && Date.now() - synth < 700) { const t = e.target.closest && e.target.closest('[data-act]'); if (t && (t === UI.fsTapEl || t.closest('.vs-room, .ls-room'))) { e.stopImmediatePropagation(); e.preventDefault(); } } }, true); })();
 (() => { let g = null, sx = 0, sy = 0, mv = 0;
   document.addEventListener('pointerdown', e => { const d = e.target.closest && e.target.closest('.ls-drag'); if (!d) return; sx = e.clientX; sy = e.clientY; mv = 0; g = d.cloneNode(true); g.classList.add('ghost'); g.style.left = e.clientX + 'px'; g.style.top = e.clientY + 'px'; document.body.appendChild(g); }, true);
   document.addEventListener('pointermove', e => { if (!g) return; if (Math.abs(e.clientX - sx) + Math.abs(e.clientY - sy) > 6) mv = 1; g.style.left = e.clientX + 'px'; g.style.top = e.clientY + 'px'; const el = document.elementFromPoint(e.clientX, e.clientY), zz = el && el.closest('[data-zone]'); $$('.lz.hov').forEach(x => x !== zz && x.classList.remove('hov')); if (zz) zz.classList.add('hov'); }, true);
