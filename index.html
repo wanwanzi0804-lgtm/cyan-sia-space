@@ -518,6 +518,15 @@ i.up,i.dn,i.eq{font-style:normal;font-size:11.5px;margin-left:4px}i.up{color:#e5
 .post .ph{display:flex;gap:10px;align-items:center;margin-bottom:10px}.post .ph .av{width:40px;height:40px}
 .ptext{white-space:pre-wrap;word-break:break-word;font-size:15px;line-height:1.65}
 .post.clip .ptext{display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
+.vs-room{position:absolute;inset:0;display:flex;flex-direction:column;color:#fff;background:#25282d;overflow:hidden;font-size:14px}
+.vs-bg{position:absolute;inset:-20%;background:radial-gradient(40% 32% at 50% 42%,#c9a08e 0,transparent 70%),radial-gradient(60% 50% at 50% 50%,var(--vs) 0,#1d2024 85%);filter:blur(28px);transition:background .6s}.vs-bg.frz{filter:blur(4px) saturate(.6) contrast(1.3)}
+.vs-x{position:absolute;top:calc(env(safe-area-inset-top) + 10px);left:12px;z-index:3;background:rgba(0,0,0,.25);color:#fff;border:0;border-radius:50%;width:34px;height:34px;font-size:20px}
+.vs-top{position:relative;z-index:2;padding:calc(env(safe-area-inset-top) + 52px) 22px 0}.vs-lb{font-size:11px;letter-spacing:.18em;opacity:.75}.vs-nm{font-size:24px;font-weight:700;margin-top:6px}.vs-tm{font-size:12.5px;opacity:.85;margin-top:4px;display:flex;align-items:center;gap:6px}.vs-tm i{width:6px;height:6px;border-radius:50%;background:#9be29b}
+.vs-self{position:absolute;z-index:2;right:16px;top:calc(env(safe-area-inset-top) + 108px);width:96px;height:132px;border-radius:16px;overflow:hidden;border:1px solid rgba(255,255,255,.35);background:#3a3f45}.vs-self .av{width:100%;height:100%;border-radius:0;filter:blur(7px);transform:scale(1.15);font-size:40px}.vs-self .av img{width:100%;height:100%;object-fit:cover}.vs-self span{position:absolute;left:8px;bottom:6px;font-size:11px;text-shadow:0 1px 3px #000}
+.vs-panel{position:relative;z-index:2;margin:auto 16px 10px;background:rgba(20,24,28,.82);backdrop-filter:blur(8px);border-radius:18px;padding:14px}.vs-who{font-size:12.5px;opacity:.85;margin-bottom:6px}.vs-who span{display:block;opacity:.7;font-size:11.5px;margin-top:2px}.vs-say{font-size:15.5px;font-weight:600;line-height:1.5;margin-bottom:10px}.vs-ko{display:block;font-weight:400;font-size:12.5px;opacity:.65;margin-top:3px}
+.vs-opt{display:block;width:100%;text-align:left;background:#f6f3ee;color:#4a4458;border:0;border-radius:12px;padding:12px 14px;margin-top:8px;font-size:14px}.vs-opt.ghost{background:transparent;color:#fff;opacity:.7;text-align:center}
+.vs-fs{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}.vs-fs span{background:rgba(255,255,255,.12);border-radius:999px;padding:4px 10px;font-size:12.5px}
+.vs-ctl{position:relative;z-index:2;display:flex;justify-content:space-around;padding:4px 10px calc(env(safe-area-inset-bottom) + 14px)}.vs-ctl div,.vs-ctl button{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:#fff;background:none;border:0}.vs-ctl i{font-style:normal;width:48px;height:48px;border-radius:50%;background:#f6f3ee;color:#333;display:grid;place-items:center;font-size:20px}.vs-ctl button i{background:#e45b5b;color:#fff}
 .media{display:grid;gap:2px;margin-top:10px;border-radius:10px;overflow:hidden}
 .media.n1{grid-template-columns:1fr}
 .media.n2,.media.n4{grid-template-columns:1fr 1fr}
@@ -963,7 +972,7 @@ function defaultState() {
   };
 }
 /* 版本戳：每次推更新都会变。打开后每隔几分钟去网站上看一眼，有新的就自动换成新的（主屏幕版不会自己刷新） */
-const BUILD = '20261203054032';
+const BUILD = '20261203183822';
 function buildCheck() { if (location.protocol === 'file:' || !window.fetch) return; fetch(location.pathname + '?bc=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => { const m = t.match(/const BUILD = '([0-9]+)'/); if (!m || m[1] === BUILD || +m[1] < +BUILD) return;
     const busy = () => $('#modal').classList.contains('on') || UI.call || UI.vc || (document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName));
     const go = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(S, (k, v) => k.startsWith('_') ? undefined : v)); } catch (e) { } location.replace(location.pathname + '?v=' + m[1]); };
@@ -6082,7 +6091,8 @@ const TG_VCALL = [
 ];
 function tgCard(k, r) {
   if (isMusicRule(r)) return mzCard(k, r, k + '|' + r.id); // 音乐创作：用作品库里的创作事件
-  const T = tgState(), key = k + '|' + r.id; if (T.cards[key]) { const c0 = T.cards[key]; if (!c0.done && c0.kind === 'hours') c0.d = String(c0.d).replace(/排了 [\d.]+ 小时/, `排了 ${+((toMin(r.end) - toMin(r.start)) / 60).toFixed(1)} 小时`); return c0; } /* 行程改了时间：通告里的时长跟着变 */
+  const T = tgState(), key = k + '|' + r.id; if (vsIs(r) && k >= T.start && (!T.cards[key] || (T.cards[key].kind !== 'vsign' && !T.cards[key].done && !T.cards[key].opened))) return T.cards[key] = vsBuild(r, key); /* 视频签售：新玩法 */
+  if (T.cards[key]) { const c0 = T.cards[key]; if (!c0.done && c0.kind === 'hours') c0.d = String(c0.d).replace(/排了 [\d.]+ 小时/, `排了 ${+((toMin(r.end) - toMin(r.start)) / 60).toFixed(1)} 小时`); return c0; } /* 行程改了时间：通告里的时长跟着变 */
   const isRec = r.cbTask === 'rec' || (r.cat === '练习' && /录音/.test(r.title || '')), evs = isRec ? TG_EVENTS['录音'] : r.cat === '公演' && UNIV_RE.test(r.title) ? TG_EVENTS['校庆'] : TG_EVENTS[r.cat]; if (!evs || k < T.start) return null;
   const rr = srng('tg' + key), sp = TG_SPECIAL.filter(x => x[0].test(r.title));
   // 剧情事件为主，小游戏偶尔出现
@@ -6240,7 +6250,7 @@ function tgFill(t, dk, r) { if (r && (popPartner(r) || /品牌|代言|快闪|时
 function tgCustomHTML() { return `<details class="tg-cus"><summary>✏️ 自己回应…</summary><textarea id="tg-cus" placeholder="写下你会怎么做 / 怎么说" style="min-height:70px;margin-top:6px"></textarea><div class="row" style="margin-top:6px"><span class="sp"></span><button class="btn primary sm" data-act="tgcustom">就这样</button></div></details>`; }
 function tgCustomScore(v) { const n = v.replace(/\s/g, '').length; let sc = n < 4 ? .3 : n < 10 ? .55 : n <= 120 ? .75 : .65; if (tone(v) === 'neg') sc -= .35; if (tone(v) === 'pos') sc += .1; if (/粉丝|大家|sia|谢谢|感谢|努力|认真|配合|道歉|抱歉|练习|准备/.test(v)) sc += .08; return clamp(sc + rand(-.1, .1), .05, 1); }
 function tgCardHTML(key) {
-  const c = tgState().cards[key]; if (!c) return ''; const R0 = S.schedule.rules.find(x => x.id === key.split('|')[1]), F = x => tgFill(x, key.split('|')[0], R0);
+  const c = tgState().cards[key]; if (!c) return ''; if (c.kind === 'vsign' && !c.done) { if (!UI.vs || UI.vs.key !== key) UI.vs = null; if (!c.ai) vsAi(c).then(() => { c.aiDone = 1; if (UI.vs && UI.vs.key === key && !UI.vs.go && $('.vs-room')) openModal(vsHTML(key)); }); return vsHTML(key); } const R0 = S.schedule.rules.find(x => x.id === key.split('|')[1]), F = x => tgFill(x, key.split('|')[0], R0);
   const head = `<div class="row"><button class="link" data-act="tglist">‹ 返回</button><span class="sp"></span><span class="chip" style="background:${CATS[c.cat] || '#999'}">${c.cat}</span></div><h3 style="margin:8px 0 4px">${esc(c.title)}</h3>${tgCtxHTML(c)}`;
   if (c.done) return head + `<div class="card"><div class="tg-d">${esc(F(c.d))}</div><div style="margin-top:10px">你的选择：<b>${esc(c.pickText || '')}</b></div></div>`;
   let body = '';
@@ -6261,6 +6271,101 @@ function tgCardHTML(key) {
   else if (c.kind === 'rhythm') body = `<div class="tg-rh"><div id="tg-beat" class="tg-beat"></div><button class="btn primary" id="tg-rh-btn" data-act="tgrh">开始</button></div><div class="muted" style="font-size:12.5px;text-align:center" id="tg-rh-s">点开始后，圆圈亮起时点「拍」</div>`;
   return head + `<div class="card"><div class="tg-d">${esc(F(c.d))}</div><div style="margin-top:10px">${body}</div></div>`;
 }
+
+/* =========================================================
+   视频签售：一个个粉丝视频通话（每小时 3 个，每人约 30 秒）
+   台词：写好的库 + 每场用便宜的 AI 现写几位，尽量不重复
+   ========================================================= */
+const VS_OK = [['꺄 감사해요!!', '啊啊谢谢!!'], ['헐 너무 좋아요ㅠㅠ', '天 太好了ㅠㅠ'], ['오늘 잠 못 잘 것 같아요ㅋㅋ', '今天要睡不着了哈哈'], ['언니 최고예요!!', '姐姐最棒!!'], ['평생 기억할게요ㅠ', '我会记一辈子的ㅠ']];
+const VS_MID = [['아 넵ㅎㅎ', '啊好的ㅎㅎ'], ['헤헤 그렇구나', '嘿嘿这样啊'], ['네네!', '嗯嗯!']];
+const VS_BAD = [['아… 네ㅎㅎ', '啊…好的ㅎㅎ'], ['조금 아쉽다ㅠ', '有点遗憾ㅠ']];
+/* [粉丝说的韩语, 中文, [[你的回答, 分数], …]]；每位两句 */
+const VS_POOL = [
+  [['언니 안녕하세요!! 저 영통 처음이라 너무 떨려요', '姐姐你好!! 我第一次参加视频签售，好紧张'], [['你好呀~ 慢慢说，不着急', .9], ['紧张的话我们先深呼吸一下？', 1], ['你好！叫什么名字？', .75]], ['저 학교에서 언니 노래만 들어요ㅋㅋ', '我在学校只听姐姐的歌哈哈'], [['真的吗？最喜欢哪首？', .95], ['那学习的时候也听吗？要好好学习哦', .85], ['谢谢！', .5]]],
+  [['언니 저 기억해요? 지난번 팬싸에도 왔었어요!', '姐姐还记得我吗？上次签售我也来了!'], [['当然记得！上次你戴了发箍对吧？', 1], ['哇又见面了~ 欢迎回来', .85], ['啊…是吗？', .3]], ['이번 앨범 진짜 미쳤어요 매일 들어요', '这次专辑真的绝了 我每天都听'], [['有你这么说我好开心', .85], ['每天都听吗？那最喜欢哪一段？', .95], ['谢谢支持~', .6]]],
+  [['언니 저 오늘 생일이에요!!', '姐姐我今天生日!!'], [['生日快乐！！我给你唱生日歌？', 1], ['哇生日快乐~ 今天要开心哦', .85], ['真的吗？恭喜', .55]], ['언니한테 축하받으니까 울 것 같아요ㅠ', '被姐姐祝福我快哭了ㅠ'], [['别哭别哭，今天是开心的日子！', .9], ['那我再说一次：生日快乐！', 1], ['嗯嗯', .4]]],
+  [['언니 저 이름 하나 지어주세요!!', '姐姐给我起个昵称吧!!'], [['那就叫你「小草莓」好不好？', .95], ['嗯…「宝贝」怎么样哈哈', .9], ['起名好难呀…', .45]], ['꺄 평생 그걸로 할게요!!', '啊啊我一辈子都用这个!!'], [['那以后看到这个名字我就知道是你了', 1], ['哈哈好呀', .75], ['真的吗', .5]]],
+  [['언니 요즘 시험 기간이라 너무 힘들어요ㅠ', '姐姐最近考试周好累ㅠ'], [['辛苦了…考完想做什么奖励自己？', .95], ['加油！你一定可以的', .85], ['考试嘛，大家都这样', .3]], ['언니가 화이팅 한 번만 해주세요!', '姐姐给我说一次加油吧!'], [['○○ 화이팅!! 시험 잘 볼 거야!', 1], ['加油加油！考完来看我舞台', .9], ['加油~', .55]]],
+  [['언니 저 직장인인데 퇴근하고 바로 왔어요ㅋㅋ', '姐姐我是上班族 下班直接来的哈哈'], [['辛苦了！吃饭了吗？', 1], ['哇谢谢你下班还来见我', .9], ['上班很累吧', .65]], ['언니 보니까 피로가 싹 풀려요', '看到姐姐疲劳一下子就没了'], [['那我多笑一下，给你充电！', 1], ['今天早点休息哦', .85], ['哈哈是吗', .5]]],
+  [['언니 이거 보세요! 제가 만든 슬로건이에요', '姐姐你看！这是我做的手幅'], [['哇好漂亮！是你自己做的吗？', 1], ['字写得好好看~', .85], ['嗯嗯看到了', .45]], ['밤새 만들었어요ㅋㅋ', '熬夜做的哈哈'], [['熬夜可不行哦…不过真的好感动', .95], ['下次签售也要带来！', .85], ['辛苦了', .6]]],
+  [['언니 애교 한 번만 보여주세요!!', '姐姐给我撒个娇吧!!'], [['（比心）这样可以吗？', .9], ['아잉~ 이렇게?（害羞）', 1], ['撒娇我不太会…', .5]], ['꺄아아아 심장 아파요', '啊啊啊心脏受不了'], [['哈哈你也太夸张了', .85], ['那再来一次？', 1], ['嘿嘿', .6]]],
+  [['언니 제 친구가 언니 너무 좋아하는데 대신 인사해 주세요!', '姐姐我朋友超喜欢你 帮我跟她打个招呼!'], [['○○朋友你好！下次一起来哦', 1], ['好呀，跟她说我也爱她', .9], ['下次让她自己来哈哈', .55]], ['친구가 질투하겠다ㅋㅋ', '朋友要嫉妒了哈哈'], [['那你们俩都是我最爱的', .95], ['哈哈帮我保密', .8], ['嗯嗯', .45]]],
+  [['언니 녹음할 때 제일 힘들었던 파트 뭐예요?', '姐姐录音时最难的部分是哪段？'], [['副歌高音那句，录了好多遍', 1], ['都挺难的哈哈，但很开心', .8], ['秘密~', .5]], ['다음에 라이브로 꼭 듣고 싶어요!', '下次一定想听现场!'], [['那我好好练，舞台上唱给你听', 1], ['好！来看打歌吧', .85], ['嗯嗯', .45]]],
+  [['언니 오늘 머리 너무 예뻐요!', '姐姐今天的发型好好看!'], [['真的吗？造型师姐姐弄了好久', .95], ['谢谢~ 你今天也很可爱', 1], ['还好吧哈哈', .55]], ['오늘 의상 컨셉 뭐예요?', '今天的服装是什么概念？'], [['这次回归的概念服，喜欢吗？', .95], ['秘密，回归就知道了', .85], ['就随便穿的', .4]]],
+  [['언니 손하트 해주세요!', '姐姐比个手心爱心!'], [['（双手比大爱心）', 1], ['（手指比心）给你~', .9], ['（害羞地比了个小小的）', .8]], ['캡처했어요!! 배경화면 할게요', '截图了!! 要设成壁纸'], [['那要好好看哦', .85], ['截得好看吗？', .95], ['哈哈好', .55]]],
+  [['언니 저 중국 팬이에요! 한국어 조금 배웠어요', '姐姐我是中国粉丝！学了一点韩语'], [['（用中文）哇你好！说得很好呀', 1], ['韩语说得好棒！', .9], ['그래요? 잘하네요', .7]], ['언니 중국어로 한 마디 해주세요!', '姐姐用中文说一句吧!'], [['（中文）谢谢你一直喜欢我，我爱你！', 1], ['（中文）多吃饭，好好睡觉！', .9], ['用中文好害羞…', .5]]],
+  [['언니 다음 컴백 언제예요?ㅋㅋ', '姐姐下次回归什么时候？哈哈'], [['这才刚回归呢哈哈，你好着急', .9], ['秘密~ 但我会努力的', .95], ['不知道诶', .4]], ['그럼 콘서트는요?!', '那演唱会呢?!'], [['我也好想开，等我！', 1], ['你一定要来哦', .85], ['公司说了算哈哈', .55]]],
+  [['언니 오늘 뭐 먹었어요?', '姐姐今天吃了什么？'], [['中午吃了紫菜包饭，你呢？', 1], ['还没吃，签完就去吃', .8], ['秘密~', .5]], ['언니 밥 꼭 챙겨 먹어요!', '姐姐一定要好好吃饭!'], [['你也是！不许饿肚子', 1], ['知道啦~', .8], ['嗯嗯', .5]]],
+  [['언니 저 언니 따라서 춤 배우기 시작했어요!', '姐姐我跟着你开始学跳舞了!'], [['真的吗？跳到哪一段了？', 1], ['好棒！下次跳给我看', .95], ['加油', .55]], ['포인트 안무가 너무 어려워요ㅠ', '重点舞好难ㅠ'], [['那个我也练了好久，慢慢来', .95], ['我教你一个小技巧：先慢速练', 1], ['多练就会了', .55]]],
+  [['언니 저 오늘 고백할 거 있어요…', '姐姐我有件事要坦白…'], [['什么什么？我听着', .95], ['紧张什么，说吧~', .9], ['（紧张）是什么啊…', .75]], ['사실 저 원래 다른 그룹 팬이었는데 언니한테 입덕했어요ㅋㅋ', '其实我本来是别的团的粉丝 被姐姐圈粉了哈哈'], [['哈哈欢迎欢迎！', 1], ['那你可不许再跑了', .95], ['是吗哈哈', .55]]],
+  [['언니 제 고양이도 언니 팬이에요ㅋㅋ (고양이를 보여준다)', '姐姐我家猫也是你的粉丝哈哈（给你看猫）'], [['哇好可爱！叫什么名字？', 1], ['你好呀小猫咪~', .9], ['哈哈好可爱', .7]], ['얘가 언니 노래 나오면 와요', '我放姐姐的歌它就会过来'], [['那它品味很好嘛', 1], ['下次带它一起来看我', .85], ['真的假的哈哈', .6]]],
+  [['언니 손편지 쓰고 있는데 받아줄 거죠?', '姐姐我在写手写信 你会收下吧？'], [['当然！我会好好看的', 1], ['写了什么？先剧透一下', .9], ['嗯嗯', .5]], ['언니 답장도 해주면 좋겠다ㅎㅎ', '要是姐姐也能回信就好了ㅎㅎ'], [['那我在泡泡里回你！', .95], ['我努力哈哈', .8], ['这个嘛…', .45]]],
+  [['언니 오늘 컨디션 어때요?', '姐姐今天状态怎么样？'], [['见到你们就特别好！', 1], ['有点累，但很开心', .85], ['还行吧', .45]], ['언니 아프지 말고 푹 쉬어요', '姐姐别生病 好好休息'], [['你也是，最近天冷多穿点', 1], ['好~ 听你的', .85], ['嗯', .45]]],
+  [['언니 저랑 가위바위보 해요!', '姐姐跟我玩石头剪刀布!'], [['好！가위바위보!（出了剪刀）', .95], ['输了可不许哭哦', .9], ['（犹豫）好吧', .6]], ['헐 제가 이겼어요ㅋㅋㅋ', '天我赢了哈哈哈'], [['不行不行再来一次！', 1], ['那奖励你一个比心', .95], ['嗯…恭喜', .5]]],
+  [['언니 제가 그린 그림이에요! (팬아트를 보여준다)', '姐姐这是我画的！（给你看饭绘）'], [['哇这是我吗？画得好像！', 1], ['好厉害！能发到泡泡吗？', .9], ['嗯嗯好看', .55]], ['언니 팬아트 계정 팔로우해 주면 안 돼요?ㅋㅋ', '姐姐能关注我的饭绘号吗？哈哈'], [['这个要问公司哈哈，但我会偷偷看', .95], ['我会去找的！', .85], ['不行哦', .35]]],
+  [['언니 저 다음 주에 면접 봐요…', '姐姐我下周有面试…'], [['你一定可以的！我帮你加油', 1], ['紧张的时候想想我的歌', .9], ['面试嘛，正常发挥就好', .6]], ['붙으면 다음 팬싸 또 올게요!', '要是过了下次签售我还来!'], [['说好了，我等你的好消息', 1], ['那一定会过的！', .9], ['好呀', .55]]],
+  [['언니 좋아하는 계절 뭐예요?', '姐姐最喜欢什么季节？'], [['冬天！可以穿得暖暖的', .9], ['秋天，你呢？', 1], ['都喜欢哈哈', .6]], ['저도요!! 우리 통했다', '我也是!! 我们心灵相通'], [['那我们是灵魂伴侣了', 1], ['哈哈好巧', .8], ['嗯嗯', .45]]],
+  [['언니 브이 해주세요! 캡처할게요', '姐姐比个耶！我要截图'], [['（比耶）', .9], ['（双手比耶加眨眼）', 1], ['（愣了一下才比）', .7]], ['완벽해요… 고마워요 언니', '完美… 谢谢姐姐'], [['截好看一点哦', .9], ['不客气~ 爱你', 1], ['嗯嗯', .5]]],
+  [['언니 저 언니 때문에 한국어 공부해요', '姐姐我因为你在学韩语'], [['哇好厉害！学多久了？', 1], ['那以后我们可以用韩语聊天了', .95], ['加油', .55]], ['아직 잘 못하지만 열심히 할게요', '还说得不好，但我会努力的'], [['已经说得很好了！', 1], ['慢慢来，我等你', .9], ['嗯嗯', .45]]],
+]
+/* 少数比较特别的（大约每场 0–1 个） */
+const VS_ODD = [
+  { ev: 'stare', s: [['（粉丝一直盯着你看，一句话也不说）', '（粉丝一直盯着你看，一句话也不说）'], [['……你好？听得到吗？', .8], ['（也盯回去）……我们比赛谁先笑？', 1], ['（不知道说什么，干笑）', .45]], ['아… 너무 예뻐서 말이 안 나왔어요…', '啊…太漂亮了说不出话…'], [['哈哈那慢慢说，不着急', 1], ['你好可爱', .9], ['……谢谢', .5]]] },
+  { ev: 'scream', s: [['꺄아아아아아아악!!!!!', '啊啊啊啊啊啊啊!!!!!'], [['哈哈先冷静一下~', .9], ['（捂住耳朵笑）好大声！', .85], ['你好…？', .55]], ['죄송해요ㅠㅠ 너무 좋아서… 꺄아악!!', '对不起ㅠㅠ 太开心了… 啊啊啊!!'], [['没事没事，我也很开心见到你', 1], ['那我们一起尖叫？', .9], ['（等她叫完）', .5]]] },
+  { ev: 'cut', s: [['언니 저 오늘… (뒤에서 누가 화면에 들어온다)', '姐姐我今天…（背后有人走进了画面）'], [['啊，画面里有别人哦…', .7], ['（假装没看到，继续聊）', .35], ['先让她出去一下？', .6]], ['(스태프: 화면에 팬 외 다른 분이 보여서 통화를 종료합니다)', '（工作人员：画面里出现了粉丝以外的人，通话结束）'], [['（挥挥手）下次再见！', .6], ['（有点可惜）……', .4]]], cut: 1 },
+  { ev: 'meow', s: [['언니 고양이 소리 한 번만 내주세요!!', '姐姐学一声猫叫吧!!'], [['……喵～（害羞）', 1], ['这个太难了啦哈哈', .55], ['喵喵喵！（用力）', .95]], ['꺄 녹화할 걸ㅠㅠ', '啊我该录下来的ㅠㅠ'], [['不许录哈哈', .85], ['那再来一次：喵～', 1], ['哈哈', .5]]] },
+  { ev: 'bf', s: [['언니… 남자친구 있어요?', '姐姐…有男朋友吗？'], [['有啊，就是你们呀~', 1], ['我现在只想着舞台和你们', .9], ['（愣住）这、这个…', .3]], ['헐 그 대답 뭐예요ㅋㅋㅋ 너무 좋아', '天这什么回答哈哈哈 太好了'], [['哈哈满意吗？', .9], ['所以不许再问啦', .85], ['嗯…', .4]]] },
+  { ev: 'face', s: [['언니 이상한 표정 한 번만 지어주세요ㅋㅋ', '姐姐做个奇怪的表情吧哈哈'], [['（鼓起腮帮子翻白眼）', 1], ['（做了个鬼脸）', .9], ['我的形象呢…', .5]], ['ㅋㅋㅋㅋㅋ 평생 소장할게요', '哈哈哈哈哈 我要收藏一辈子'], [['不许外传哦！', .9], ['那你也做一个给我看！', 1], ['哈哈', .5]]] },
+]
+/* 卡顿（不算特别的粉丝，偶尔会碰到） */
+const VS_FREEZE = [['（画面卡住了… 粉丝的脸定格在奇怪的表情上）', '（画面卡住了… 粉丝的脸定格在奇怪的表情上）'], [['喂？听得到吗？', .8], ['（等一下信号，对着镜头挥手）', .9], ['（忍不住笑出来）', .75]]];
+const VS_COL = ['#7a5a3a', '#5a6b7a', '#7a4f5f', '#4f6b5a', '#6b5a7a', '#7a6a4f', '#4f5f7a', '#6a4a4a'];
+function vsIs(r) { return !!r && r.cat === '签售' && (VCALL_RE.test(r.title || '') || r.signMode === 'on'); }
+function vsCount(r) { const s0 = toMin(r.start); let e0 = toMin(r.end); if (e0 <= s0) e0 += 1440; return clamp(Math.round((e0 - s0) / 60 * 3), 3, 9); }
+function vsBuild(r, key) { const T = tgState(), used = T.vsUsed || (T.vsUsed = []), n = vsCount(r), rr = srng('vs' + key);
+  let idx = VS_POOL.map((_, i) => i).filter(i => !used.includes(i)); if (idx.length < n) { T.vsUsed = []; idx = VS_POOL.map((_, i) => i); }
+  idx.sort(() => rr() - .5); const pick = idx.slice(0, n); T.vsUsed = (T.vsUsed || []).concat(pick).slice(-VS_POOL.length + 4);
+  const fans = pick.map(i => ({ src: 'pool', i, s: VS_POOL[i] }));
+  if (rr() < .55) { const o = VS_ODD[Math.floor(rr() * VS_ODD.length)]; fans[Math.floor(rr() * fans.length)] = { src: 'odd', ev: o.ev, s: o.s, cut: o.cut }; } /* 特别的粉丝：大约一半的场次碰到一个 */
+  for (const f of fans) { f.u = makeFan('ko').user; f.col = VS_COL[Math.floor(rr() * VS_COL.length)]; f.frz = !f.cut && rr() < .1; }
+  return { key, kind: 'vsign', cat: r.cat, title: r.title, d: `视频签售：和 ${n} 位粉丝视频通话`, fans, done: false, sig: 'vsign' }; }
+/* 用便宜的 AI 现写几位粉丝（替换掉库里的），让每场不一样 */
+async function vsAi(c) { if (c.ai || !aiOn()) return; c.ai = 1; save();
+  const k = Math.min(c.fans.length, Math.max(1, Math.round(c.fans.length * .5))), dk = c.key.split('|')[0];
+  const sch = { type: 'object', additionalProperties: false, required: ['fans'], properties: { fans: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['lines'], properties: { lines: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['ko', 'zh', 'opts'], properties: { ko: { type: 'string' }, zh: { type: 'string' }, opts: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['t', 's'], properties: { t: { type: 'string' }, s: { type: 'number' } } } } } } } } } } } };
+  try { const j = await aiRaw([{ type: 'text', text: `韩国 solo 女歌手 ${S.profile.name}（粉丝叫她「언니」）今天的视频签售（粉丝一对一视频通话，每人 30 秒左右）。她最近：${tgStage(dk)}。\n写 ${k} 位不同的粉丝，每位 2 句（粉丝说的话，韩语 ko + 中文翻译 zh），每句给她 3 个回答选项（中文，t），每个选项打分 s（0.3～1，越自然越真诚越会接梗分越高，敷衍或冷淡的低）。\n要求：每位粉丝的身份和话题都不一样，要具体、生活化、真实（学生、上班族、海外粉、带了东西给她看、请求做动作、问新歌和回归、分享自己的事…）；大多数粉丝开开心心的；不要出现粉丝以外的人；第二句要接着她可能的回答往下聊。避免这些常见的套路：第一次参加好紧张、生日、起昵称、比心、考试加油、猫、饭绘。` }], 2500, sch, undefined, 'claude-haiku-5-5');
+    const L = (j.fans || []).filter(f => f.lines && f.lines.length >= 2 && f.lines.every(x => x.ko && x.zh && (x.opts || []).length >= 2)).slice(0, k);
+    let w = 0; for (let i = 0; i < c.fans.length && w < L.length; i++) { if (c.fans[i].src !== 'pool') continue; const f = L[w++]; c.fans[i] = { ...c.fans[i], src: 'ai', s: f.lines.slice(0, 2).flatMap(x => [[x.ko.slice(0, 120), x.zh.slice(0, 120)], x.opts.slice(0, 3).map(o => [String(o.t).slice(0, 40), clamp(+o.s || .6, .2, 1)])]) }; }
+    save(); } catch (e) { c.ai = 0; } }
+function vsCur() { const c = UI.vs && tgState().cards[UI.vs.key]; return c && c.kind === 'vsign' ? c : null; }
+function vsHTML(key) { const c = tgState().cards[key]; if (!c) return ''; const V = UI.vs && UI.vs.key === key ? UI.vs : (UI.vs = { key, i: 0, st: 0, sc: [], fs: [], t0: 0, log: [] });
+  const N = c.fans.length, top = (f, sub) => `<div class="vs-top"><div class="vs-lb">VIDEO FANSIGN · ${String(Math.min(V.i + 1, N)).padStart(2, '0')} / ${String(N).padStart(2, '0')}</div><div class="vs-nm">${esc(f ? f.u : c.title)}</div><div class="vs-tm"><i></i><span id="vs-tm">${sub}</span></div></div>`;
+  const self = `<div class="vs-self">${avatarHTML('vs-self-av')}<span>${esc(S.profile.name)}</span></div>`;
+  const bar = `<div class="vs-ctl"><div><i>🎙</i>麦克风已开</div><div><i>🔊</i>扬声器已开</div><div><i>📷</i>摄像头已开</div><button data-act="vsend"><i>✆</i>挂断</button></div>`;
+  if (!V.t0 && V.i === 0 && V.st === 0 && !V.go) return `<div class="vs-room" style="--vs:#5a6b7a"><button class="vs-x" data-act="tglist">‹</button><div class="vs-bg"></div>${top(null, '准备中')}${self}<div class="vs-panel"><div class="vs-who">${esc(c.title)}</div><div class="vs-say">今天要和 ${N} 位粉丝视频通话（现实里会更多，这里挑几位）。每人大约 30 秒，从选项里选怎么回。</div><button class="vs-opt" data-act="vsgo">${c.ai === 1 && !c.aiDone ? '粉丝排队中…' : '开始通话'}</button><button class="vs-opt ghost" data-act="vsskip">跳过，正常完成</button></div></div>`;
+  if (V.i >= N) { const avg = V.sc.length ? V.sc.reduce((a, b) => a + b, 0) / V.sc.length : .6, hap = V.fs.filter(x => x >= .78).length;
+    return `<div class="vs-room" style="--vs:#4f5f7a"><div class="vs-bg"></div>${top(null, '已结束')}${self}<div class="vs-panel"><div class="vs-who">视频签售结束</div><div class="vs-say">和 ${N} 位粉丝通完话了。${hap} 位粉丝特别开心${V.fs.some(x => x < .5) ? '，也有人有点失落' : ''}。</div><div class="vs-fs">${V.fs.map((x, i) => `<span>${esc(c.fans[i].u)} ${x >= .78 ? '😆' : x >= .5 ? '🙂' : '😕'}</span>`).join('')}</div><button class="vs-opt" data-act="vsdone" data-s="${avg.toFixed(3)}">完成</button></div></div>`; }
+  const f = c.fans[V.i], st = V.st, lines = f.frz && st === 1 && !V.frzDone ? [VS_FREEZE[0], VS_FREEZE[1]] : [f.s[st * 2], f.s[st * 2 + 1]];
+  const after = V.after; const panel = after ? `<div class="vs-who">${esc(f.u)}</div><div class="vs-say">${esc(after[1])}<span class="vs-ko">${esc(after[0])}</span></div><button class="vs-opt" data-act="vsnext">${(st >= 2 || f.cut && st >= 2) ? (V.i + 1 >= N ? '结束' : '下一位') : '继续'}</button>`
+    : `<div class="vs-who">${esc(f.u)}<span>韩语交流 · 中文字幕</span></div><div class="vs-say">${esc(lines[0][1])}${lines[0][0] !== lines[0][1] ? `<span class="vs-ko">${esc(lines[0][0])}</span>` : ''}</div>${lines[1].map((o, j) => `<button class="vs-opt" data-act="vspick" data-j="${j}">${esc(String(o[0]).replace(/○○/g, f.u))}</button>`).join('')}`;
+  return `<div class="vs-room" style="--vs:${f.col}"><div class="vs-bg${f.frz && st === 1 && !V.frzDone ? ' frz' : ''}"></div>${top(f, '00:00 · 通话中')}${self}<div class="vs-panel">${panel}</div>${bar}</div>`; }
+function vsTick() { const V = UI.vs, el = $('#vs-tm'); if (!V || !el || !V.ft) return; const s0 = Math.floor((Date.now() - V.ft) / 1000); el.textContent = `00:${String(Math.min(s0, 59)).padStart(2, '0')} · 通话中`;
+  if (s0 >= 30 && !V.after && !V.to) { V.to = 1; const c = vsCur(); if (!c) return; V.cur = V.cur || []; while (V.cur.length < 2) V.cur.push(.5); vsEndFan(c, '（时间到了，工作人员提示下一位）'); } }
+setInterval(vsTick, 500);
+function vsEndFan(c, msg) { const V = UI.vs, v = V.cur.length ? V.cur.reduce((a, b) => a + b, 0) / V.cur.length : .5; V.fs.push(v); V.sc.push(v); V.cur = []; V.st = 2; V.after = [msg, msg]; openModal(vsHTML(V.key)); }
+function vsPick(j) { const c = vsCur(), V = UI.vs; if (!c || V.after) return; const f = c.fans[V.i], frz = f.frz && V.st === 1 && !V.frzDone;
+  const opts = frz ? VS_FREEZE[1] : f.s[V.st * 2 + 1], o = opts[j]; if (!o) return; V.cur = V.cur || [];
+  if (frz) { V.frzDone = 1; V.cur.push(o[1]); openModal(vsHTML(V.key)); return; }
+  V.cur.push(o[1]); V.log.push(o[0]);
+  if (f.cut && V.st === 0) { V.st = 1; openModal(vsHTML(V.key)); return; }
+  if (f.cut && V.st === 1) { vsEndFan(c, '（通话被结束了）'); return; }
+  const R = o[1] >= .78 ? VS_OK : o[1] >= .5 ? VS_MID : VS_BAD, re = R[Math.floor(Math.random() * R.length)];
+  if (V.st === 0) { V.st = 1; V.after = re; openModal(vsHTML(V.key)); return; }
+  const v = V.cur.reduce((a, b) => a + b, 0) / V.cur.length; V.fs.push(v); V.sc.push(v); V.cur = []; V.st = 2; V.after = re; openModal(vsHTML(V.key)); }
+function vsNext() { const c = vsCur(), V = UI.vs; if (!c) return; const f = c.fans[V.i];
+  if (V.st === 1 && V.after && !f.cut) { V.after = null; openModal(vsHTML(V.key)); return; }
+  V.i++; V.st = 0; V.after = null; V.frzDone = 0; V.to = 0; V.ft = Date.now(); openModal(vsHTML(V.key)); }
+
 function tgFinish(score, pickText) {
   const c = tgState().cards[UI.tgKey]; if (!c || c.done) return;
   c.done = true; c.score = clamp(score, 0, 1); c.pickText = pickText; c.at = Date.now();
@@ -13424,7 +13529,7 @@ function openModal(html) {
     for (const id of ['dm-log', 'mgr-log']) { const el = sh.querySelector('#' + id); if (el) keep[id] = { bottom: el.scrollHeight - el.scrollTop - el.clientHeight < 80, top: el.scrollTop }; }
     keep.sheet = sh.scrollTop; }
   const sig = () => { const h = sh.querySelector('h3,h2,b'); return (sh.firstElementChild?.className || '') + '|' + (h ? h.textContent.trim().slice(0, 30) : ''); }, oldSig = wasOn ? sig() : '';
-  sh.innerHTML = html; $('#modal').classList.add('on'); bodyLock(true); $('#modal').classList.toggle('full', !!sh.querySelector('.kk-room,.kk-pf')); if (!wasOn && sh.querySelector('.kk-room')) { sh.classList.remove('slide'); void sh.offsetWidth; sh.classList.add('slide'); } hydrate(sh);
+  sh.innerHTML = html; $('#modal').classList.add('on'); bodyLock(true); $('#modal').classList.toggle('full', !!sh.querySelector('.kk-room,.kk-pf,.vs-room')); if (!wasOn && sh.querySelector('.kk-room')) { sh.classList.remove('slide'); void sh.offsetWidth; sh.classList.add('slide'); } hydrate(sh);
   for (const id of ['dm-log', 'mgr-log']) { const el = sh.querySelector('#' + id); if (!el) continue; const k = keep[id]; el.scrollTop = !k || k.bottom ? el.scrollHeight : k.top; }
   sh.scrollTop = keep.sheet != null && sig() === oldSig ? keep.sheet : 0; // 同一个弹窗刷新才保留位置，换成别的弹窗从顶上开始
   for (const id of ['dm-in', 'mgr-in', 'soc-in', 'serim-in', 'serim-phd', 'sr-say']) { const el = sh.querySelector('#' + id), k = keep[id]; if (el && k) { el.value = k.v; if (k.f) { el.focus({ preventScroll: true }); try { el.setSelectionRange(k.s, k.s); } catch (e) { } } } }
@@ -13762,6 +13867,12 @@ document.addEventListener('click', async e => {
     case 'tglist': UI.tgKey = null; TGG = null; openModal(tgListHTML()); break;
     case 'tgopen': { const c0 = tgState().cards[t.dataset.k]; if (c0) c0.opened = 1; const _x = 0, r0 = c0 && S.schedule.rules.find(x => x.id === t.dataset.k.split('|')[1]); if (c0 && r0 && t.dataset.k.startsWith(dkey(Date.now()) + '|')) c0._start = r0.start; else if (c0) delete c0._start; if (c0 && !c0.done && !tgOpen(c0)) { toast('还没到时间', '行程开始前 10 分钟才能做'); break; } }
       UI.tgKey = t.dataset.k; UI.tgPh = []; UI.tgOrd = []; TGG = null; openModal(tgCardHTML(t.dataset.k)); break;
+    case 'vsgo': { const V = UI.vs; if (!V) break; V.go = 1; V.t0 = Date.now(); V.ft = Date.now(); openModal(vsHTML(V.key)); break; }
+    case 'vspick': vsPick(+t.dataset.j); break;
+    case 'vsnext': vsNext(); break;
+    case 'vsend': { const c = vsCur(), V = UI.vs; if (!c || V.i >= c.fans.length) break; if (V.after) { vsNext(); break; } V.cur = V.cur || []; while (V.cur.length < 2) V.cur.push(.45); vsEndFan(c, '（你挂断了这通电话）'); break; }
+    case 'vsskip': { UI.tgKey = UI.vs && UI.vs.key; UI.vs = null; tgFinish(.6, '正常完成了视频签售'); break; }
+    case 'vsdone': { UI.tgKey = UI.vs && UI.vs.key; const sc = +t.dataset.s, n = (vsCur() || {}).fans?.length || 0; UI.vs = null; tgFinish(sc, `和 ${n} 位粉丝视频通话`); break; }
     case 'tgpick': { const c = tgState().cards[UI.tgKey], o = c.opts[+t.dataset.j]; c.pj = +t.dataset.j; tgFinish(rand(o[1], o[2]), o[0]); break; }
     case 'tgwrite': { const v = ($('#tg-in').value || '').trim(); if (!v) { toast('写点什么吧'); break; } const n = v.replace(/\s/g, '').length; let sc = n < 4 ? .25 : n < 10 ? .5 : n <= 100 ? .75 : .6; if (tone(v) === 'neg') sc -= .35; if (tone(v) === 'pos') sc += .1; tgFinish(sc + rand(-.15, .2), v); break; }
     case 'tghours': { const c = tgState().cards[UI.tgKey], h = +t.dataset.h; c.hours = h; c.hurt = h === 3 && skills().stamina < 55 && Math.random() < .3; tgFinish({ 1: .5, 2: .7, 3: .9 }[h], ['', '轻松练', '正常强度', '全力冲刺'][h]); break; }
