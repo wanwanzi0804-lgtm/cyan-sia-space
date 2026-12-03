@@ -519,7 +519,7 @@ i.up,i.dn,i.eq{font-style:normal;font-size:11.5px;margin-left:4px}i.up{color:#e5
 .ptext{white-space:pre-wrap;word-break:break-word;font-size:15px;line-height:1.65}
 .post.clip .ptext{display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
 .ls-room{position:absolute;inset:0;display:flex;flex-direction:column;color:#4a3f55;background:linear-gradient(180deg,#f3eef6 0,#ece3ee 45%,#e3d3e3 100%);overflow:hidden;font-size:14px}
-.ls-top{padding:calc(env(safe-area-inset-top) + 50px) 22px 0}.ls-brand{font-family:Georgia,serif;font-size:26px;letter-spacing:.12em;color:#3d3646}.ls-sub{font-size:11px;letter-spacing:.2em;opacity:.65;margin-top:2px}.ls-room .vs-x{background:rgba(255,255,255,.6);color:#4a3f55}
+.ls-top{padding:calc(env(safe-area-inset-top) + 50px) 22px 0}.ls-brand{font-size:22px;font-weight:700;letter-spacing:.02em;color:#3d3646;max-width:calc(100% - 110px);line-height:1.25}.ls-sub{font-size:11px;letter-spacing:.2em;opacity:.65;margin-top:2px}.ls-room .vs-x{background:rgba(255,255,255,.6);color:#4a3f55}
 .ls-crowd{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;padding:84px 22px 0}.ls-crowd i{height:34px;border-radius:14px 14px 6px 6px;background:#d8a9c2;display:grid;place-items:center;font-style:normal;font-size:16px;opacity:.75;transition:.2s}.ls-crowd i.on{background:#b5739a;opacity:1;transform:translateY(-4px)}
 .ls-me{position:absolute;right:16px;top:calc(env(safe-area-inset-top) + 46px);width:92px;text-align:center}.ls-me .av{width:72px;height:72px;margin:0 auto;border:3px solid #fff;box-shadow:0 4px 12px rgba(120,80,110,.25);font-size:28px}.ls-me .av img{width:100%;height:100%;object-fit:cover}.ls-wear{position:absolute;top:-12px;left:50%;transform:translateX(-50%);font-size:30px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.2))}.ls-me-t{font-size:12px;font-weight:600;margin-top:4px}.ls-me-t span{display:block;font-weight:400;font-size:10.5px;opacity:.7;line-height:1.3}
 .ls-panel{margin:auto 16px calc(env(safe-area-inset-bottom) + 14px);background:rgba(255,255,255,.88);backdrop-filter:blur(8px);border-radius:20px;padding:14px;box-shadow:0 6px 20px rgba(120,80,110,.15)}.ls-who{font-size:12.5px;opacity:.75;margin-bottom:6px}.ls-who span{display:block;font-size:11.5px;opacity:.8;margin-top:2px}.ls-say{font-size:15.5px;font-weight:600;line-height:1.5;margin-bottom:8px;white-space:pre-line}.ls-room .vs-ko{color:#7a6d86}
@@ -982,7 +982,7 @@ function defaultState() {
   };
 }
 /* 版本戳：每次推更新都会变。打开后每隔几分钟去网站上看一眼，有新的就自动换成新的（主屏幕版不会自己刷新） */
-const BUILD = '20261203185640';
+const BUILD = '20261203190750';
 function buildCheck() { if (location.protocol === 'file:' || !window.fetch) return; fetch(location.pathname + '?bc=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => { const m = t.match(/const BUILD = '([0-9]+)'/); if (!m || m[1] === BUILD || +m[1] < +BUILD) return;
     const busy = () => $('#modal').classList.contains('on') || UI.call || UI.vc || (document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName));
     const go = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(S, (k, v) => k.startsWith('_') ? undefined : v)); } catch (e) { } location.replace(location.pathname + '?v=' + m[1]); };
@@ -6381,7 +6381,15 @@ function vsNext() { const c = vsCur(), V = UI.vs; if (!c) return; const f = c.fa
 /* =========================================================
    线下签售：开场打招呼 → 一个个上台一对一签名 → 拍照时间 → 全体合影
    ========================================================= */
-const LS_OPEN = [[['大家好～今天谢谢你们来！我们开心地玩吧！', 1], ['好紧张…大家今天都好漂亮', .9], ['안녕하세요! 오늘 와줘서 고마워요!', .95]], [['先跟大家说一声：今天天冷，路上辛苦了！', 1], ['今天一个个慢慢聊哦～', .9], ['大家好！', .6]]];
+/* 开场 / 收尾的选项：每档一大池，每场从高 / 中 / 低三档各抽一句，打乱顺序 [中文, 分数, 韩语] */
+const LS_OPEN = [
+  [['大家好～今天谢谢你们来！我们开心地玩吧！', 1, '여러분 안녕하세요~ 와줘서 고마워요! 오늘 재밌게 놀아요!'], ['外面好冷吧？大家路上辛苦了！', 1, '밖에 많이 춥죠? 오느라 고생했어요!'], ['哇今天人好多…看到大家好开心', 1, '와 오늘 사람 진짜 많다… 보니까 너무 좋아요'], ['大家吃饭了吗？等很久了吧', .95, '다들 밥은 먹었어요? 오래 기다렸죠'], ['好久不见～有没有想我？', 1, '오랜만이에요~ 보고 싶었어요?'], ['今天第一次来的举手！哇这么多', .95, '오늘 처음 온 사람 손! 와 이렇게 많아요?'],
+   ['好紧张…大家今天都好漂亮', .85, '떨린다… 다들 오늘 너무 예뻐요'], ['今天的衣服怎么样？早上选了好久', .85, '오늘 옷 어때요? 아침에 엄청 고민했어요'], ['一个个都来了啊…（不好意思地笑）', .8, '다 왔네요…'], ['先喝口水…好，开始吧', .75, '물 한 모금만… 자, 시작할게요'],
+   ['大家好。', .55, '안녕하세요.'], ['嗯…开始吧', .5, '음… 시작할게요'], ['（挥挥手）', .55]],
+  [['今天一个个慢慢聊，不着急哦～', 1, '오늘 한 명씩 천천히 얘기해요~'], ['有想跟我说的话都可以说！', 1, '하고 싶은 말 다 해도 돼요!'], ['新歌听了吗？等下告诉我最喜欢哪段', 1, '신곡 들었어요? 이따 제일 좋은 부분 알려줘요'], ['今天要拍好多照片，准备好手机！', .95, '오늘 사진 많이 찍을 거니까 폰 준비해요!'], ['腿冷的话把外套盖上，别冻着', 1, '다리 추우면 외투 덮어요, 감기 걸려요'],
+   ['我会认真签的！', .85, '열심히 사인할게요!'], ['时间有限，大家抓紧说哦', .75, '시간이 짧으니까 빨리빨리 말해요'], ['那…我们开始？', .8, '그럼… 시작할까요?'], ['后面的人也看得到吗？', .85, '뒤에 있는 분들도 보여요?'],
+   ['好，下一个环节。', .55, '네, 다음 순서요.'], ['（点点头坐下）', .55], ['嗯嗯', .5]],
+];
 /* 一对一签名：[粉丝说的韩语, 中文, [[你的回应, 分数], …]]；有的会递东西（w：你戴上 / 拿着的东西） */
 const LS_POOL = [
   [['언니 안녕하세요!! 저 오늘 첫 팬싸예요ㅠ', '姐姐好!! 今天是我第一次签售ㅠ'], [['欢迎欢迎～第一次是什么感觉？', 1], ['（握住她的手）不紧张不紧张', .95], ['你好呀', .6]], ['언니 손 너무 따뜻해요…', '姐姐的手好暖…'], [['因为在等你嘛哈哈', 1], ['你的手好冰，多穿点', .9], ['嘿嘿', .5]]],
@@ -6416,7 +6424,12 @@ const LS_ODD = [
 const LS_ITEMS = [['🐶', '玉桂狗发箍'], ['🎀', '粉色蝴蝶结'], ['🐱', '猫耳发箍'], ['👓', '银框眼镜'], ['🧢', '贝雷帽'], ['🥼', '中式校服'], ['🧥', '机车服'], ['👨‍🍳', '厨师服'], ['🐰', '兔耳发箍'], ['🐻', '小熊发箍'], ['🦊', '狐狸耳朵'], ['🐸', '青蛙帽子'], ['🐧', '企鹅头套'], ['🍓', '草莓发夹'], ['🌸', '樱花发夹'], ['👑', '小皇冠'], ['😇', '天使光环'], ['😈', '小恶魔角'], ['🕶️', '墨镜'], ['🎩', '礼帽'], ['🧣', '围巾'], ['🧤', '毛线手套'], ['🦌', '圣诞鹿角'], ['🎅', '圣诞帽'], ['⛄', '雪人发箍'], ['🍒', '樱桃耳环'], ['🎓', '学士帽'], ['🩰', '芭蕾发带'], ['🧸', '泰迪熊玩偶'], ['🌻', '向日葵发箍'], ['🍀', '四叶草发夹'], ['🦄', '独角兽发箍'], ['🐥', '小鸡发夹'], ['🐼', '熊猫帽子'], ['🌈', '彩虹发带'], ['💍', '大号戒指'], ['🏀', '球衣'], ['👘', '和风浴衣'], ['🧑‍⚕️', '护士帽'], ['🪖', '军帽'], ['🎧', '耳机'], ['🌙', '月亮发夹'], ['⭐', '星星眼镜'], ['🧁', '杯子蛋糕发箍'], ['🍩', '甜甜圈抱枕']];
 const LS_OUTFIT = ['白色衬衫配蓝色牛仔裙', '黑色皮夹克配短裙', '粉色针织开衫', '奶油色毛衣配格纹裙', '回归概念服（深色丝绒）', '运动风卫衣配鸭舌帽', '复古碎花连衣裙', '白色西装外套', '牛仔夹克配白 T', '黑色小礼服', '浅紫色毛绒外套', '校服风背心裙'];
 const LS_CALL = [['（粉丝）여기 봐주세요! {i}!', '这边看！{i}！'], ['（粉丝）언니 {i} 해주세요!', '姐姐戴{i}吧！'], ['（粉丝）{i} 하고 찍고 싶어요!', '想拍{i}的！'], ['（粉丝）{i}!! 부탁해요!', '{i}！！拜托！']];
-const LS_END = [['（和全场粉丝合影）「SIA 사랑해!」', 1], ['（合影）「오늘 고마워요!」', .95], ['（合影）比一个大爱心', .9]];
+const LS_END = [['（和全场粉丝合影）「사랑해요!」', 1], ['（合影）「오늘 와줘서 고마워요!」', 1], ['（合影）全场一起比大爱心', .95], ['（合影）「조심히 들어가요!」', 1], ['（合影）喊新歌的名字', 1], ['（合影）大家一起比 V', .9], ['（合影）一起做新歌的点题动作', 1], ['（合影）「또 만나요~」', .95],
+  ['（合影）「감사합니다!」', .85], ['（合影）「치즈~」', .8], ['（合影）笑着比个手势', .8],
+  ['（合影）没说话，站好就拍', .5], ['（合影）「好了」', .5], ['（低头看了眼时间）', .45]];
+function lsTri(pool, key, salt) { const rr = srng('lso' + salt + key), hi = pool.filter(x => x[1] >= .95), mid = pool.filter(x => x[1] >= .7 && x[1] < .95), lo = pool.filter(x => x[1] < .7), pk = a => a[Math.floor(rr() * a.length)]; return [pk(hi), pk(mid), pk(lo)].sort(() => rr() - .5); }
+function lsOpts(c, st) { return st === 'end' ? lsTri(LS_END, c.key, 'e') : lsTri(LS_OPEN[st], c.key, 'o' + st); }
+function lsO(x) { return x[2] ? `${esc(x[0])}<span class="vs-ko">${esc(x[2])}</span>` : esc(x[0]); }
 /* 签售里你的回答选项：中文在上，韩语原话小字在下；之前生成的只有韩语的，补一次翻译 */
 const FS_KO = /[가-힣]/;
 function fsOpt(o, f) { const t = String(o[0]).replace(/○○/g, f.u), zh = o[2] ? String(o[2]).replace(/○○/g, f.u) : ''; return zh && zh !== t ? `${esc(zh)}<span class="vs-ko">${esc(t)}</span>` : esc(t); }
@@ -6441,18 +6454,18 @@ async function lsAi(c) { if (c.ai || !aiOn()) return; c.ai = 1; save();
     save(); } catch (e) { c.ai = 0; } }
 function lsCur() { const c = UI.ls && tgState().cards[UI.ls.key]; return c && c.kind === 'lsign' ? c : null; }
 function lsHTML(key) { const c = tgState().cards[key]; if (!c) return ''; const L = UI.ls && UI.ls.key === key ? UI.ls : (UI.ls = { key, ph: 'intro', i: 0, st: 0, sc: [], fs: [], wear: null, shot: 0, ok: 0 }), N = c.fans.length;
-  const head = sub => `<div class="ls-top"><div class="ls-brand">LUMIÈRE</div><div class="ls-sub">FAN SIGN · ${sub}</div></div><button class="vs-x" data-act="tglist">‹</button>`;
+  const head = sub => `<div class="ls-top"><div class="ls-brand">${esc(c.title)}</div><div class="ls-sub">FAN SIGN · ${sub}</div></div><button class="vs-x" data-act="tglist">‹</button>`;
   const me = `<div class="ls-me">${avatarHTML('ls-me-av')}${L.wear ? `<span class="ls-wear">${L.wear[0]}</span>` : ''}<div class="ls-me-t">${esc(S.profile.name)}<span>${esc(c.outfit)}${L.wear ? ' · ' + esc(L.wear[1]) : ''}</span></div></div>`;
   const crowd = (hi) => `<div class="ls-crowd">${Array.from({ length: 12 }, (_, i) => `<i class="${i === hi ? 'on' : ''}">${L.ph === 'photo' ? '📷' : ''}</i>`).join('')}</div>`;
   if (L.ph === 'intro') return `<div class="ls-room">${head('READY')}${crowd(-1)}${me}<div class="ls-panel"><div class="ls-say">台下已经坐满了，今天的造型是「${esc(c.outfit)}」。\n主持人在喊你的名字了。</div><button class="ls-opt" data-act="lsgo">上台</button></div></div>`;
-  if (L.ph === 'open') { const o = LS_OPEN[L.st]; return `<div class="ls-room">${head('HELLO')}${crowd(-1)}${me}<div class="ls-panel"><div class="ls-who">开场</div><div class="ls-say">${L.st ? '台下的粉丝在等你继续说…' : '你拿起话筒，台下一片尖叫。'}</div>${o.map((x, j) => `<button class="ls-opt" data-act="lsopen" data-j="${j}">${esc(x[0])}</button>`).join('')}</div></div>`; }
+  if (L.ph === 'open') { const o = lsOpts(c, L.st); return `<div class="ls-room">${head('HELLO')}${crowd(-1)}${me}<div class="ls-panel"><div class="ls-who">开场</div><div class="ls-say">${L.st ? '台下的粉丝在等你继续说…' : '你拿起话筒，台下一片尖叫。'}</div>${o.map((x, j) => `<button class="ls-opt" data-act="lsopen" data-j="${j}">${lsO(x)}</button>`).join('')}</div></div>`; }
   if (L.ph === 'sign') { const f = c.fans[L.i], line = f.s[L.st * 2], opts = f.s[L.st * 2 + 1];
     const panel = L.after ? `<div class="ls-who">${esc(f.u)}</div><div class="ls-say">${esc(L.after[1])}<span class="vs-ko">${esc(L.after[0])}</span></div><button class="ls-opt" data-act="lsnext">${L.st >= 2 ? (L.i + 1 >= N ? '签名结束，进入拍照时间' : '下一位') : '继续'}</button>`
       : `<div class="ls-who">${esc(f.u)}<span>${String(L.i + 1).padStart(2, '0')} / ${String(N).padStart(2, '0')} · 一对一签名</span></div><div class="ls-say">${esc(line[1].replace(/○○/g, f.u))}<span class="vs-ko">${esc(line[0].replace(/○○/g, f.u))}</span></div>${opts.map((o, j) => `<button class="ls-opt" data-act="lspick" data-j="${j}">${fsOpt(o, f)}</button>`).join('')}`;
     return `<div class="ls-room">${head('SIGNING')}<div class="ls-table"><div class="ls-fan" style="--vs:${f.col}"><b>${esc(f.u[0] || '?')}</b></div><div class="ls-desk">💿 ✍️</div></div>${me}<div class="ls-panel">${panel}</div></div>`; }
   if (L.ph === 'photo') { const sh = c.shots[L.shot]; if (!sh) { L.ph = 'group'; return lsHTML(key); } const it = c.items[sh.it], call = LS_CALL[sh.c];
     return `<div class="ls-room">${head('PHOTO TIME')}<div class="ls-cnt">${String(L.shot + 1).padStart(2, '0')} / ${String(c.shots.length).padStart(2, '0')} · 拍到 ${L.ok} 张</div>${crowd(sh.seat)}<div class="ls-bub" id="ls-bub"><div class="ls-bub-h">FAN ${String(sh.seat + 1).padStart(2, '0')}<span id="ls-cd">3.0s</span></div><b>${esc(call[1].replace('{i}', it[1]))}</b><div class="muted" id="ls-res">点对的造型</div></div>${me}<div class="ls-items">${c.items.map((x, j) => `<button data-act="lsitem" data-j="${j}"><span>${x[0]}</span>${esc(x[1])}</button>`).join('')}</div></div>`; }
-  if (L.ph === 'group') return `<div class="ls-room">${head('ENDING')}${crowd(-1)}${me}<div class="ls-panel"><div class="ls-who">拍照时间结束 · 拍到 ${L.ok} / ${c.shots.length} 张</div><div class="ls-say">最后和全场粉丝一起合影，喊什么？</div>${LS_END.map((x, j) => `<button class="ls-opt" data-act="lsend" data-j="${j}">${esc(x[0])}</button>`).join('')}</div></div>`;
+  if (L.ph === 'group') return `<div class="ls-room">${head('ENDING')}${crowd(-1)}${me}<div class="ls-panel"><div class="ls-who">拍照时间结束 · 拍到 ${L.ok} / ${c.shots.length} 张</div><div class="ls-say">最后和全场粉丝一起合影，喊什么？</div>${lsOpts(c, 'end').map((x, j) => `<button class="ls-opt" data-act="lsend" data-j="${j}">${lsO(x)}</button>`).join('')}</div></div>`;
   const avg = L.final; return `<div class="ls-room">${head('THANK YOU')}${crowd(-1)}${me}<div class="ls-panel"><div class="ls-who">签售结束</div><div class="ls-say">和 ${N} 位粉丝签完名，拍照时间拍到 ${L.ok} 张。${L.fs.filter(x => x >= .78).length} 位粉丝特别开心。</div><div class="vs-fs">${L.fs.map((x, i) => `<span>${esc(c.fans[i].u)} ${x >= .78 ? '😆' : x >= .5 ? '🙂' : '😕'}</span>`).join('')}</div><button class="ls-opt" data-act="lsdone" data-s="${avg.toFixed(3)}">完成</button></div></div>`; }
 function lsPick(j) { const c = lsCur(), L = UI.ls; if (!c || L.after) return; const f = c.fans[L.i], o = f.s[L.st * 2 + 1][j]; if (!o) return; L.cur = L.cur || []; L.cur.push(o[1]);
   if (f.s[L.st * 2][2] === 'w' && o[1] >= .6) { const nm = (f.s[L.st * 2][1].match(/(发箍|墨镜|钥匙扣|蝴蝶结|猫耳)/) || [])[1]; const it = LS_ITEMS.find(x => nm && x[1].includes(nm === '猫耳' ? '猫耳' : nm)) || (nm === '钥匙扣' ? ['🔑', '钥匙扣'] : nm === '墨镜' ? ['🕶️', '墨镜'] : ['🎀', nm || '小礼物']); L.wear = it; }
@@ -13971,11 +13984,11 @@ document.addEventListener('click', async e => {
     case 'tgopen': { const c0 = tgState().cards[t.dataset.k]; if (c0) c0.opened = 1; const _x = 0, r0 = c0 && S.schedule.rules.find(x => x.id === t.dataset.k.split('|')[1]); if (c0 && r0 && t.dataset.k.startsWith(dkey(Date.now()) + '|')) c0._start = r0.start; else if (c0) delete c0._start; if (c0 && !c0.done && !tgOpen(c0)) { toast('还没到时间', '行程开始前 10 分钟才能做'); break; } }
       UI.tgKey = t.dataset.k; UI.tgPh = []; UI.tgOrd = []; TGG = null; openModal(tgCardHTML(t.dataset.k)); break;
     case 'lsgo': { const L = UI.ls; if (!L) break; L.ph = 'open'; L.st = 0; L.open = []; openModal(lsHTML(L.key)); break; }
-    case 'lsopen': { const L = UI.ls; if (!L) break; L.open.push(LS_OPEN[L.st][+t.dataset.j][1]); if (L.st === 0) { L.st = 1; } else { L.ph = 'sign'; L.st = 0; L.i = 0; } openModal(lsHTML(L.key)); break; }
+    case 'lsopen': { const L = UI.ls; if (!L) break; L.open.push(lsOpts(lsCur(), L.st)[+t.dataset.j][1]); if (L.st === 0) { L.st = 1; } else { L.ph = 'sign'; L.st = 0; L.i = 0; } openModal(lsHTML(L.key)); break; }
     case 'lspick': lsPick(+t.dataset.j); break;
     case 'lsnext': lsNext(); break;
     case 'lsitem': lsItem(+t.dataset.j); break;
-    case 'lsend': { const L = UI.ls, c = lsCur(); if (!L || !c) break; const e = LS_END[+t.dataset.j][1], sign = L.sc.length ? L.sc.reduce((a, b) => a + b, 0) / L.sc.length : .6, op = L.open.length ? L.open.reduce((a, b) => a + b, 0) / L.open.length : .8, ph = c.shots.length ? L.ok / c.shots.length : .6; L.final = clamp(.55 * sign + .25 * ph + .1 * op + .1 * e, 0, 1); L.ph = 'end'; openModal(lsHTML(L.key)); break; }
+    case 'lsend': { const L = UI.ls, c = lsCur(); if (!L || !c) break; const e = lsOpts(c, 'end')[+t.dataset.j][1], sign = L.sc.length ? L.sc.reduce((a, b) => a + b, 0) / L.sc.length : .6, op = L.open.length ? L.open.reduce((a, b) => a + b, 0) / L.open.length : .8, ph = c.shots.length ? L.ok / c.shots.length : .6; L.final = clamp(.55 * sign + .25 * ph + .1 * op + .1 * e, 0, 1); L.ph = 'end'; openModal(lsHTML(L.key)); break; }
     case 'lsskip': { UI.tgKey = UI.ls && UI.ls.key; UI.ls = null; tgFinish(.6, '正常完成了签售'); break; }
     case 'lsdone': { const c = lsCur(); UI.tgKey = UI.ls && UI.ls.key; const sc = +t.dataset.s, n = c ? c.fans.length : 0, ok = UI.ls.ok; UI.ls = null; tgFinish(sc, `和 ${n} 位粉丝签名，拍照时间拍到 ${ok} 张`); break; }
     case 'vsgo': { const V = UI.vs; if (!V) break; V.go = 1; V.t0 = Date.now(); V.ft = Date.now(); openModal(vsHTML(V.key)); break; }
