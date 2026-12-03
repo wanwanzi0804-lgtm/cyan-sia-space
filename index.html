@@ -994,7 +994,7 @@ function defaultState() {
   };
 }
 /* 版本戳：每次推更新都会变。打开后每隔几分钟去网站上看一眼，有新的就自动换成新的（主屏幕版不会自己刷新） */
-const BUILD = '20261203194449';
+const BUILD = '20261203194632';
 function buildCheck() { if (location.protocol === 'file:' || !window.fetch) return; fetch(location.pathname + '?bc=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => { const m = t.match(/const BUILD = '([0-9]+)'/); if (!m || m[1] === BUILD || +m[1] < +BUILD) return;
     const busy = () => $('#modal').classList.contains('on') || UI.call || UI.vc || (document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName));
     const go = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(S, (k, v) => k.startsWith('_') ? undefined : v)); } catch (e) { } location.replace(location.pathname + '?v=' + m[1]); };
@@ -6555,7 +6555,7 @@ function lsDrop(z) { const L = UI.ls, c = lsCur(); if (!L || !c || L.ph !== 'pho
 /* 签售粉丝的名字：便利贴上写的那种昵称（韩语为主，也有英文、中文） */
 const FS_NICK = { ko: ['지민', '수아', '하은', '민지', '서연', '유나', '예린', '다은', '채원', '지우', '하린', '나연', '서진', '가은', '예지', '수빈', '혜원', '은비', '다인', '시은', '서윤', '지유', '하윤', '민서', '서현', '지아', '수민', '예은', '채은', '윤서', '다현', '소윤', '지원', '유진', '수연', '서영', '혜인', '주연', '가윤', '나은', '연우', '아린', '예나', '은서', '지수', '다윤', '서아', '채린'],
   en: ['Mina', 'Chloe', 'Lily', 'Grace', 'Hana', 'Yuna', 'Emma', 'Ruby', 'Jenny', 'Sophie', 'Bella', 'Luna', 'Ellie', 'Joy', 'Amy', 'Kate', 'Olivia', 'Claire', 'Erin', 'Rachel', 'Coco', 'Daisy', 'Nana', 'Kiki', 'Momo', 'Bonnie'],
-  zh: ['橘子汽水', '不吃香菜', '椰奶冻', '柚子茶', '晚风', '一颗柠檬', '今天早睡', '栗子', '芋泥啵啵', '鱼丸粗面', '薄荷糖', '小熊软糖', '西柚', '七七', '阿椰', '吃饱了吗', '番茄炒蛋', '奶盖', '海盐芝士', '睡不醒'] }; /* 中国粉丝大多报网名 */
+  zh: ['Yoyo', 'Echo', 'Yuki', 'Xixi', 'Jiayi', 'Lulu', 'Kiko', 'Mimi', 'Tina', 'Suki', '阿椰', '阿雅', '阿树', '小鹿', '小满', '阿柚', '小橘', '七七', '栗子', '西柚', '鹿鹿', '橙橙', '一一', '十一'] }; /* 中国粉丝大多报网名 */
 function fsNick(rr, used) { for (let k = 0; k < 20; k++) { const x = rr(), L = x < .6 ? FS_NICK.ko : x < .85 ? FS_NICK.en : FS_NICK.zh, n = L[Math.floor(rr() * L.length)]; if (!used.has(n)) { used.add(n); return n; } } return FS_NICK.ko[Math.floor(rr() * FS_NICK.ko.length)]; }
 function lsIs(r) { return !!r && r.cat === '签售' && !vsIs(r); }
 function lsBuild(r, key) { const T = tgState(), used = T.lsUsed || (T.lsUsed = []), n = vsCount(r), rr = srng('ls' + key);
