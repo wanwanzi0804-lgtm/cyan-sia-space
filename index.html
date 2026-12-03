@@ -994,7 +994,7 @@ function defaultState() {
   };
 }
 /* 版本戳：每次推更新都会变。打开后每隔几分钟去网站上看一眼，有新的就自动换成新的（主屏幕版不会自己刷新） */
-const BUILD = '20261203193830';
+const BUILD = '20261203194042';
 function buildCheck() { if (location.protocol === 'file:' || !window.fetch) return; fetch(location.pathname + '?bc=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => { const m = t.match(/const BUILD = '([0-9]+)'/); if (!m || m[1] === BUILD || +m[1] < +BUILD) return;
     const busy = () => $('#modal').classList.contains('on') || UI.call || UI.vc || (document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName));
     const go = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(S, (k, v) => k.startsWith('_') ? undefined : v)); } catch (e) { } location.replace(location.pathname + '?v=' + m[1]); };
@@ -6553,9 +6553,9 @@ function lsStepOk() { const L = UI.ls, c = lsCur(); if (!L || L.lock) return; co
 function lsStepBad(msg) { const L = UI.ls; if (!L || L.lock) return; L.t -= 500; const r = $('#ls-res'); if (r) r.textContent = msg; }
 function lsDrop(z) { const L = UI.ls, c = lsCur(); if (!L || !c || L.ph !== 'photo' || L.lock) return; const st = lsShots(c)[L.shot].steps[L.step]; if (!st || st.t !== 'wear') return; const it = c.items[st.it]; if (lsZone(it[1]) === z) { L.wear = it; lsStepOk(); } else lsStepBad('戴错地方了！'); }
 /* 签售粉丝的名字：便利贴上写的那种昵称（韩语为主，也有英文、中文） */
-const FS_NICK = { ko: ['지민', '수아', '하은', '민지', '서연', '유나', '예린', '다은', '소희', '채원', '지우', '하린', '나연', '윤아', '서진', '가은', '예지', '수빈', '혜원', '은비', '다인', '시은', '보람', '하늘', '봄이', '별이', '콩이', '도토리', '말랑이', '뽀삐', '솜사탕', '토끼', '꼬마', '햇살'],
-  en: ['Mina', 'Chloe', 'Lily', 'Grace', 'Hana', 'Yuna', 'Emma', 'Ruby', 'Jenny', 'Sophie', 'Coco', 'Bella', 'Luna', 'Ellie', 'Daisy', 'Joy', 'Amy', 'Nana', 'Kate', 'Olive'],
-  zh: ['小雨', '婷婷', '阿琳', '晓晓', '小鱼', '可可', '糖糖', '圆圆', '小满', '橙子', '桃子', '小柚', '朵朵', '西西', '安安', '团子'] };
+const FS_NICK = { ko: ['지민', '수아', '하은', '민지', '서연', '유나', '예린', '다은', '채원', '지우', '하린', '나연', '서진', '가은', '예지', '수빈', '혜원', '은비', '다인', '시은', '서윤', '지유', '하윤', '민서', '서현', '지아', '수민', '예은', '채은', '윤서', '다현', '소윤', '지원', '유진', '수연', '서영', '혜인', '주연', '가윤', '나은', '연우', '아린', '예나', '은서', '지수', '다윤', '서아', '채린'],
+  en: ['Mina', 'Chloe', 'Lily', 'Grace', 'Hana', 'Yuna', 'Emma', 'Ruby', 'Jenny', 'Sophie', 'Bella', 'Luna', 'Ellie', 'Joy', 'Amy', 'Kate', 'Olivia', 'Claire', 'Erin', 'Rachel'],
+  zh: ['欣怡', '子涵', '语桐', '梓萱', '思彤', '一诺', '嘉怡', '可欣', '佳琪', '沐晴', '诗琪', '安琪', '晓彤', '雨萱'] };
 function fsNick(rr, used) { for (let k = 0; k < 20; k++) { const x = rr(), L = x < .6 ? FS_NICK.ko : x < .85 ? FS_NICK.en : FS_NICK.zh, n = L[Math.floor(rr() * L.length)]; if (!used.has(n)) { used.add(n); return n; } } return FS_NICK.ko[Math.floor(rr() * FS_NICK.ko.length)]; }
 function lsIs(r) { return !!r && r.cat === '签售' && !vsIs(r); }
 function lsBuild(r, key) { const T = tgState(), used = T.lsUsed || (T.lsUsed = []), n = vsCount(r), rr = srng('ls' + key);
