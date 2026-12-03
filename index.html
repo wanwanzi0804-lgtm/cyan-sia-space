@@ -994,7 +994,7 @@ function defaultState() {
   };
 }
 /* 版本戳：每次推更新都会变。打开后每隔几分钟去网站上看一眼，有新的就自动换成新的（主屏幕版不会自己刷新） */
-const BUILD = '20261203193642';
+const BUILD = '20261203193830';
 function buildCheck() { if (location.protocol === 'file:' || !window.fetch) return; fetch(location.pathname + '?bc=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => { const m = t.match(/const BUILD = '([0-9]+)'/); if (!m || m[1] === BUILD || +m[1] < +BUILD) return;
     const busy = () => $('#modal').classList.contains('on') || UI.call || UI.vc || (document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName));
     const go = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(S, (k, v) => k.startsWith('_') ? undefined : v)); } catch (e) { } location.replace(location.pathname + '?v=' + m[1]); };
@@ -6376,7 +6376,7 @@ function vsBuild(r, key) { const T = tgState(), used = T.vsUsed || (T.vsUsed = [
   idx.sort(() => rr() - .5); const pick = idx.slice(0, n); T.vsUsed = (T.vsUsed || []).concat(pick).slice(-VS_POOL.length + 4);
   const fans = pick.map(i => ({ src: 'pool', i, s: VS_POOL[i] }));
   if (rr() < .55) { const o = VS_ODD[Math.floor(rr() * VS_ODD.length)]; fans[Math.floor(rr() * fans.length)] = { src: 'odd', ev: o.ev, s: o.s, cut: o.cut }; } /* 特别的粉丝：大约一半的场次碰到一个 */
-  for (const f of fans) { f.u = makeFan('ko').user; f.col = VS_COL[Math.floor(rr() * VS_COL.length)]; f.frz = !f.cut && rr() < .1; }
+  const nu = new Set(); for (const f of fans) { f.u = fsNick(rr, nu); f.col = VS_COL[Math.floor(rr() * VS_COL.length)]; f.frz = !f.cut && rr() < .1; }
   return { key, kind: 'vsign', cat: r.cat, title: r.title, d: `视频签售：和 ${n} 位粉丝视频通话`, fans, done: false, sig: 'vsign' }; }
 /* 用便宜的 AI 现写几位粉丝（替换掉库里的），让每场不一样 */
 async function vsAi(c) { if (c.ai || !aiOn()) return; c.ai = 1; save();
@@ -6552,12 +6552,17 @@ function lsSavePage(c, i, t1) { const L = UI.ls, t0 = t1 || ((L && L.pg) || {})[
 function lsStepOk() { const L = UI.ls, c = lsCur(); if (!L || L.lock) return; const sh = lsShots(c)[L.shot]; L.step++; L.pi = 0; L.sel = 0; if (L.step >= sh.steps.length) { const t = (performance.now() - L.t) / 1000; lsRes(true, t < sh.tl * .5 ? '拍到了！好快！谢谢姐姐' : '拍到了！谢谢姐姐'); } else openModal(lsHTML(L.key)); }
 function lsStepBad(msg) { const L = UI.ls; if (!L || L.lock) return; L.t -= 500; const r = $('#ls-res'); if (r) r.textContent = msg; }
 function lsDrop(z) { const L = UI.ls, c = lsCur(); if (!L || !c || L.ph !== 'photo' || L.lock) return; const st = lsShots(c)[L.shot].steps[L.step]; if (!st || st.t !== 'wear') return; const it = c.items[st.it]; if (lsZone(it[1]) === z) { L.wear = it; lsStepOk(); } else lsStepBad('戴错地方了！'); }
+/* 签售粉丝的名字：便利贴上写的那种昵称（韩语为主，也有英文、中文） */
+const FS_NICK = { ko: ['지민', '수아', '하은', '민지', '서연', '유나', '예린', '다은', '소희', '채원', '지우', '하린', '나연', '윤아', '서진', '가은', '예지', '수빈', '혜원', '은비', '다인', '시은', '보람', '하늘', '봄이', '별이', '콩이', '도토리', '말랑이', '뽀삐', '솜사탕', '토끼', '꼬마', '햇살'],
+  en: ['Mina', 'Chloe', 'Lily', 'Grace', 'Hana', 'Yuna', 'Emma', 'Ruby', 'Jenny', 'Sophie', 'Coco', 'Bella', 'Luna', 'Ellie', 'Daisy', 'Joy', 'Amy', 'Nana', 'Kate', 'Olive'],
+  zh: ['小雨', '婷婷', '阿琳', '晓晓', '小鱼', '可可', '糖糖', '圆圆', '小满', '橙子', '桃子', '小柚', '朵朵', '西西', '安安', '团子'] };
+function fsNick(rr, used) { for (let k = 0; k < 20; k++) { const x = rr(), L = x < .6 ? FS_NICK.ko : x < .85 ? FS_NICK.en : FS_NICK.zh, n = L[Math.floor(rr() * L.length)]; if (!used.has(n)) { used.add(n); return n; } } return FS_NICK.ko[Math.floor(rr() * FS_NICK.ko.length)]; }
 function lsIs(r) { return !!r && r.cat === '签售' && !vsIs(r); }
 function lsBuild(r, key) { const T = tgState(), used = T.lsUsed || (T.lsUsed = []), n = vsCount(r), rr = srng('ls' + key);
   let idx = LS_POOL.map((_, i) => i).filter(i => !used.includes(i)); if (idx.length < n) { T.lsUsed = []; idx = LS_POOL.map((_, i) => i); }
   idx.sort(() => rr() - .5); const pk = idx.slice(0, n); T.lsUsed = (T.lsUsed || []).concat(pk).slice(-LS_POOL.length + 4);
   const fans = pk.map(i => ({ src: 'pool', s: LS_POOL[i] })); if (rr() < .45) fans[Math.floor(rr() * fans.length)] = { src: 'odd', s: LS_ODD[Math.floor(rr() * LS_ODD.length)] };
-  for (const f of fans) { f.u = makeFan('ko').user; f.col = VS_COL[Math.floor(rr() * VS_COL.length)]; }
+  const nu = new Set(); for (const f of fans) { f.u = fsNick(rr, nu); f.col = VS_COL[Math.floor(rr() * VS_COL.length)]; }
   const iu = T.lsItemUsed || [], pool = LS_ITEMS.map((_, i) => i).sort((a, b) => (iu.includes(a) - iu.includes(b)) || rr() - .5), items = pool.slice(0, 8).map(i => LS_ITEMS[i]); T.lsItemUsed = pool.slice(0, 8).concat(iu).slice(0, 20); /* 尽量和最近几场不一样 */
   const np = clamp(n * 2, 6, 12), shots = Array.from({ length: np }, () => ({ it: Math.floor(rr() * 8), c: Math.floor(rr() * LS_CALL.length), seat: Math.floor(rr() * 12) }));
   return { key, kind: 'lsign', cat: r.cat, title: r.title, d: `线下签售：和 ${n} 位粉丝面对面签名，拍照时间 ${np} 张`, fans, items, shots, outfit: LS_OUTFIT[Math.floor(rr() * LS_OUTFIT.length)], done: false, sig: 'lsign' }; }
