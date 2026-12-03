@@ -982,7 +982,7 @@ function defaultState() {
   };
 }
 /* 版本戳：每次推更新都会变。打开后每隔几分钟去网站上看一眼，有新的就自动换成新的（主屏幕版不会自己刷新） */
-const BUILD = '20261203185338';
+const BUILD = '20261203185429';
 function buildCheck() { if (location.protocol === 'file:' || !window.fetch) return; fetch(location.pathname + '?bc=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => { const m = t.match(/const BUILD = '([0-9]+)'/); if (!m || m[1] === BUILD || +m[1] < +BUILD) return;
     const busy = () => $('#modal').classList.contains('on') || UI.call || UI.vc || (document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName));
     const go = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(S, (k, v) => k.startsWith('_') ? undefined : v)); } catch (e) { } location.replace(location.pathname + '?v=' + m[1]); };
@@ -6354,7 +6354,7 @@ function vsHTML(key) { const c = tgState().cards[key]; if (!c) return ''; const 
   const N = c.fans.length, top = (f, sub) => `<div class="vs-top"><div class="vs-lb">VIDEO FANSIGN · ${String(Math.min(V.i + 1, N)).padStart(2, '0')} / ${String(N).padStart(2, '0')}</div><div class="vs-nm">${esc(f ? f.u : c.title)}</div><div class="vs-tm"><i></i><span id="vs-tm">${sub}</span></div></div>`;
   const self = `<div class="vs-self">${avatarHTML('vs-self-av')}<span>${esc(S.profile.name)}</span></div>`;
   const bar = `<div class="vs-ctl"><div><i>🎙</i>麦克风已开</div><div><i>🔊</i>扬声器已开</div><div><i>📷</i>摄像头已开</div><button data-act="vsend"><i>✆</i>挂断</button></div>`;
-  if (!V.t0 && V.i === 0 && V.st === 0 && !V.go) return `<div class="vs-room" style="--vs:#5a6b7a"><button class="vs-x" data-act="tglist">‹</button><div class="vs-bg"></div>${top(null, '准备中')}${self}<div class="vs-panel"><div class="vs-who">${esc(c.title)}</div><div class="vs-say">今天要和 ${N} 位粉丝视频通话（现实里会更多，这里挑几位）。每人大约 30 秒，从选项里选怎么回。</div><button class="vs-opt" data-act="vsgo">${c.ai === 1 && !c.aiDone ? '粉丝排队中…' : '开始通话'}</button></div></div>`;
+  if (!V.t0 && V.i === 0 && V.st === 0 && !V.go) return `<div class="vs-room" style="--vs:#5a6b7a"><button class="vs-x" data-act="tglist">‹</button><div class="vs-bg"></div>${top(null, '准备中')}${self}<div class="vs-panel"><div class="vs-who">${esc(c.title)}</div><div class="vs-say">耳机戴好了，手机也架稳了。staff 比了个手势：第一位马上连上。</div><button class="vs-opt" data-act="vsgo">${c.ai === 1 && !c.aiDone ? '粉丝排队中…' : '开始通话'}</button></div></div>`;
   if (V.i >= N) { const avg = V.sc.length ? V.sc.reduce((a, b) => a + b, 0) / V.sc.length : .6, hap = V.fs.filter(x => x >= .78).length;
     return `<div class="vs-room" style="--vs:#4f5f7a"><div class="vs-bg"></div>${top(null, '已结束')}${self}<div class="vs-panel"><div class="vs-who">视频签售结束</div><div class="vs-say">和 ${N} 位粉丝通完话了。${hap} 位粉丝特别开心${V.fs.some(x => x < .5) ? '，也有人有点失落' : ''}。</div><div class="vs-fs">${V.fs.map((x, i) => `<span>${esc(c.fans[i].u)} ${x >= .78 ? '😆' : x >= .5 ? '🙂' : '😕'}</span>`).join('')}</div><button class="vs-opt" data-act="vsdone" data-s="${avg.toFixed(3)}">完成</button></div></div>`; }
   const f = c.fans[V.i], st = V.st, lines = f.frz && st === 1 && !V.frzDone ? [VS_FREEZE[0], VS_FREEZE[1]] : [f.s[st * 2], f.s[st * 2 + 1]];
@@ -6438,7 +6438,7 @@ function lsHTML(key) { const c = tgState().cards[key]; if (!c) return ''; const 
   const head = sub => `<div class="ls-top"><div class="ls-brand">LUMIÈRE</div><div class="ls-sub">FAN SIGN · ${sub}</div></div><button class="vs-x" data-act="tglist">‹</button>`;
   const me = `<div class="ls-me">${avatarHTML('ls-me-av')}${L.wear ? `<span class="ls-wear">${L.wear[0]}</span>` : ''}<div class="ls-me-t">${esc(S.profile.name)}<span>${esc(c.outfit)}${L.wear ? ' · ' + esc(L.wear[1]) : ''}</span></div></div>`;
   const crowd = (hi) => `<div class="ls-crowd">${Array.from({ length: 12 }, (_, i) => `<i class="${i === hi ? 'on' : ''}">${L.ph === 'photo' ? '📷' : ''}</i>`).join('')}</div>`;
-  if (L.ph === 'intro') return `<div class="ls-room">${head('READY')}${crowd(-1)}${me}<div class="ls-panel"><div class="ls-say">今天是线下签售。台下坐满了粉丝，今天的造型是「${esc(c.outfit)}」。\n先跟大家打个招呼，再一个个上台签名（${N} 位），最后是拍照时间（${c.shots.length} 张）。</div><button class="ls-opt" data-act="lsgo">上台</button></div></div>`;
+  if (L.ph === 'intro') return `<div class="ls-room">${head('READY')}${crowd(-1)}${me}<div class="ls-panel"><div class="ls-say">台下已经坐满了，今天的造型是「${esc(c.outfit)}」。\n主持人在喊你的名字了。</div><button class="ls-opt" data-act="lsgo">上台</button></div></div>`;
   if (L.ph === 'open') { const o = LS_OPEN[L.st]; return `<div class="ls-room">${head('HELLO')}${crowd(-1)}${me}<div class="ls-panel"><div class="ls-who">开场</div><div class="ls-say">${L.st ? '台下的粉丝在等你继续说…' : '你拿起话筒，台下一片尖叫。'}</div>${o.map((x, j) => `<button class="ls-opt" data-act="lsopen" data-j="${j}">${esc(x[0])}</button>`).join('')}</div></div>`; }
   if (L.ph === 'sign') { const f = c.fans[L.i], line = f.s[L.st * 2], opts = f.s[L.st * 2 + 1];
     const panel = L.after ? `<div class="ls-who">${esc(f.u)}</div><div class="ls-say">${esc(L.after[1])}<span class="vs-ko">${esc(L.after[0])}</span></div><button class="ls-opt" data-act="lsnext">${L.st >= 2 ? (L.i + 1 >= N ? '签名结束，进入拍照时间' : '下一位') : '继续'}</button>`
