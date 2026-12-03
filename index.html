@@ -116,7 +116,7 @@ body.typing .bb-tick.bb-tick2{display:block}
 .bb-psend{border:0;background:#ff8a3d;color:#fff;font-weight:700;font-size:15px;border-radius:16px;padding:10px 16px;box-shadow:0 2px 8px rgba(255,138,61,.35);text-decoration:underline;text-underline-offset:3px}
 .bb-psend span{text-decoration:none;display:inline-block;margin-left:6px}
 .bb-pcount{text-align:right;font-size:11.5px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.45);margin:2px 4px 0}
-#bb-alert{position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.35);display:grid;place-items:center;padding:24px}
+#bb-alert{position:fixed;inset:0;z-index:10001;background:rgba(0,0,0,.35);display:grid;place-items:center;padding:24px}
 .bb-alert-box{background:var(--card);border-radius:16px;width:min(320px,100%);text-align:center;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.25)}
 .bb-alert-t{font-weight:700;font-size:17px;padding:22px 18px 6px}
 .bb-alert-x{color:var(--muted);font-size:14px;padding:0 18px 20px}
@@ -994,7 +994,7 @@ function defaultState() {
   };
 }
 /* 版本戳：每次推更新都会变。打开后每隔几分钟去网站上看一眼，有新的就自动换成新的（主屏幕版不会自己刷新） */
-const BUILD = '20261203194042';
+const BUILD = '20261203194355';
 function buildCheck() { if (location.protocol === 'file:' || !window.fetch) return; fetch(location.pathname + '?bc=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => { const m = t.match(/const BUILD = '([0-9]+)'/); if (!m || m[1] === BUILD || +m[1] < +BUILD) return;
     const busy = () => $('#modal').classList.contains('on') || UI.call || UI.vc || (document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName));
     const go = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(S, (k, v) => k.startsWith('_') ? undefined : v)); } catch (e) { } location.replace(location.pathname + '?v=' + m[1]); };
@@ -7934,7 +7934,7 @@ async function startLive() {
       try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } }); toast('没有拿到麦克风，只能打字互动'); } catch (e2) { e = e2; }
     }
     if (!stream) {
-      if (!confirm(`无法打开${want === 'video' ? '摄像头' : '麦克风'}：${camErr(e)}\n\n要用「纯聊天直播」开播吗？（打字和粉丝互动）`)) return;
+      if (!(await new Promise(res => bbConfirm('提示', `无法打开${want === 'video' ? '摄像头' : '麦克风'}：${camErr(e)}\n\n要用「纯聊天直播」开播吗？（打字和粉丝互动）`, () => res(true))))) return;
       mode = 'chat';
     }
   }
@@ -8266,9 +8266,9 @@ ${L.recent.slice(-10).join('\n')}
   } catch (e) { aiFail(e); }
   finally { L.aiBusy = false; }
 }
-function endLive() {
+function endLive() { if (!LIVE) return; bbConfirm('结束直播', '确定结束直播吗？', endLiveNow); }
+function endLiveNow() {
   const L = LIVE; if (!L) return;
-  if (!confirm('确定结束直播吗？')) return;
   shareStop(true); LIVE = null;
   clearInterval(L.timer); L.micOn = false; try { L.rec && L.rec.stop(); } catch (e) { }
   if (L.stream) L.stream.getTracks().forEach(t => t.stop()); if (L.audio) try { L.audio.ac.close(); } catch (e) { } L.layer.remove();
@@ -13811,17 +13811,16 @@ document.addEventListener('click', async e => {
     case 'back': UI.postId = null; render(); window.scrollTo(0, UI.feedY || 0); break; // 回到列表原来看到的位置
     case 'publish': publish(); break;
     case 'cmpas': UI.cmpOff = !UI.cmpOff; { const v = $('#cmp-text') ? $('#cmp-text').value : ''; render(); const t2 = $('#cmp-text'); if (t2) t2.value = v; } break;
-    case 'offdel': if (confirm('删掉这条官方号的帖子？')) { const O = offState(); O.posts = O.posts.filter(x => x.id !== t.dataset.id); save(); render(); } break;
+    case 'offdel': bbConfirm('确认', '删掉这条官方号的帖子？', () => { const O = offState(); O.posts = O.posts.filter(x => x.id !== t.dataset.id); save(); render(); }); break;
     case 'cmpopen': UI.cmpOpen = true; render(); $('#cmp-text')?.focus(); break;
     case 'cmpclose': draft = ($('#cmp-text')?.value || ''); UI.cmpOpen = false; render(); break;
     case 'feedsub': stopPreview(); UI.feedSub = t.dataset.s; UI.tab = 'feed'; UI.postId = null; render(); window.scrollTo(0, 0); break;
     case 'imgtag': { const k = t.dataset.k; draftTags = draftTags.includes(k) ? draftTags.filter(x => x !== k) : [...draftTags, k]; t.classList.toggle('on', draftTags.includes(k)); break; }
     case 'unpend': { const f = pending.splice(+t.dataset.i, 1)[0]; if (f) URL.revokeObjectURL(f._url); renderPending(); break; }
     case 'delpost': {
-      if (!confirm('删除这条帖子？')) break;
-      const p = S.posts.find(x => x.id === t.dataset.id);
+      const pid = t.dataset.id; bbConfirm('确认', '删除这条帖子？', () => { const p = S.posts.find(x => x.id === pid);
       if (p) { p.media.forEach(m => idbDel(m.id)); S.posts = S.posts.filter(x => x !== p); }
-      UI.postId = null; save(); render(); break;
+      UI.postId = null; save(); render(); }); break;
     }
     case 'sort': UI.sort = t.dataset.s; render(); break;
     case 'refresh': render(); break;
@@ -13837,7 +13836,7 @@ document.addEventListener('click', async e => {
     case 'mycmt': myComment(); break;
     case 'zoom': openModal(`<img src="${urlCache[t.dataset.mid2] || ''}" style="width:100%;border-radius:12px"><div class="row" style="margin-top:10px"><span class="sp"></span><button class="btn ghost" data-act="close">关闭</button></div>`); break;
     case 'opennotif': { const n = S.notifs.find(x => x.id === t.dataset.nid); if (n) openNotif(n); break; }
-    case 'clearnotif': if (confirm('清空所有通知？')) { S.notifs = []; save(); render(); } break;
+    case 'clearnotif': bbConfirm('确认', '清空所有通知？', () => { S.notifs = []; save(); render(); }); break;
     case 'pvcam': previewCam(); break;
     case 'lsrc': stopPreview(); S.prefs.liveSrc = t.dataset.k; save(); render(); break;
     case 'shsrc': S.prefs.shareSrc = t.dataset.k; save(); if (t.dataset.k === 'dev' && !SHDEVS.length) await shareDevs(); render(); break;
@@ -13909,7 +13908,7 @@ document.addEventListener('click', async e => {
       bbAudio = new Audio(u); bbAudio._mid = t.dataset.mid; bbAudio.onended = () => { bbAudio = null; }; bbAudio.play().catch(e => toast('播放失败', e.message)); break;
     }
     case 'crate': S.prefs.chatRate = +t.dataset.v; save(); render(); break;
-    case 'ldel': if (confirm('删除这条直播记录？')) { S.lives = S.lives.filter(l => String(l.start) !== t.dataset.s); save(); render(); } break;
+    case 'ldel': bbConfirm('确认', '删除这条直播记录？', () => { S.lives = S.lives.filter(l => String(l.start) !== t.dataset.s); save(); render(); }); break;
     case 'lmode': stopPreview(); S.prefs.liveMode = t.dataset.m; save(); render(); break;
     case 'bpreset': {
       S.prefs.beauty = Object.assign(beautyCfg(), { preset: t.dataset.k }); save(); applyBeauty();
@@ -13999,7 +13998,7 @@ document.addEventListener('click', async e => {
     case 'libedit': UI.libF = { ...(cbLib().find(x => x.id === t.dataset.id) || {}) }; UI.libOpen = 1; render(); break;
     case 'libcancel': UI.libF = null; render(); break;
     case 'libsave': libSave(); break;
-    case 'libdel': if (confirm('从曲库删掉这首？')) { S.cbLib = cbLib().filter(x => x.id !== t.dataset.id); UI.libF = null; save(); render(); } break;
+    case 'libdel': bbConfirm('确认', '从曲库删掉这首？', () => { S.cbLib = cbLib().filter(x => x.id !== t.dataset.id); UI.libF = null; save(); render(); }); break;
     case 'callopt': dmCallPick(+t.dataset.j); break;
     case 'callhang': if (aiOn() && UI.call && UI.call.talk) callHangTalk(); else dmCallPick(2); break;
     case 'callsay': callSay(); break;
@@ -14072,7 +14071,7 @@ document.addEventListener('click', async e => {
     case 'admin': openModal(adminHTML()); syncRepFields(); break;
     case 'rshowdone': UI.showDone = !UI.showDone; { const sc = $('#sheet').scrollTop; openModal(adminHTML()); syncRepFields(); $('#sheet').scrollTop = sc; } break;
     case 'redit': if (mgrLocked(S.schedule.rules.find(x => x.id === t.dataset.id) || {})) break; openModal(adminHTML(S.schedule.rules.find(x => x.id === t.dataset.id))); syncRepFields(); $('#sheet').scrollTop = 0; break;
-    case 'rdel': if (mgrLocked(S.schedule.rules.find(x => x.id === t.dataset.id) || {})) break; if (confirm('删除这条行程规则？')) { S.schedule.rules = S.schedule.rules.filter(x => x.id !== t.dataset.id); save(); openModal(adminHTML()); syncRepFields(); render(); } break;
+    case 'rdel': if (mgrLocked(S.schedule.rules.find(x => x.id === t.dataset.id) || {})) break; bbConfirm('确认', '删除这条行程规则？', () => { S.schedule.rules = S.schedule.rules.filter(x => x.id !== t.dataset.id); save(); openModal(adminHTML()); syncRepFields(); render(); }); break;
     case 'rsave': saveRule(); break;
     case 'wcat': UI.wCat = UI.wCat === t.dataset.k ? null : t.dataset.k; $$('[data-act=wcat]').forEach(b => b.classList.toggle('on', b.dataset.k === UI.wCat)); break;
     case 'wadd': {
@@ -14238,7 +14237,7 @@ document.addEventListener('click', async e => {
       t.disabled = false; t.textContent = '测试连接'; break;
     }
     case 'sruleadd': { const v = ($('#sr-rule-in') || {}).value; if (!v || !v.trim()) break; srRules().push(v.trim().slice(0, 200)); save(); openModal(serimCardHTML()); toast('加好了', '之后他说话都会遵守'); break; }
-    case 'srruledel': if (confirm('删掉这条规则？')) { srRules().splice(+t.dataset.i, 1); save(); openModal(serimCardHTML()); } break;
+    case 'srruledel': bbConfirm('确认', '删掉这条规则？', () => { srRules().splice(+t.dataset.i, 1); save(); openModal(serimCardHTML()); }); break;
     case 'impopen': $('#imp-file-g').click(); break;
     case 'export': {
       toast('正在打包存档…', '照片、视频也会一起导出，可能要几秒'); let media = []; try { media = await Promise.all((await idbAll()).filter(([, b]) => b instanceof Blob).map(async ([id, b]) => [id, await blobUrl(b)])); } catch (e) { }
@@ -14249,7 +14248,7 @@ document.addEventListener('click', async e => {
       if (dl) { try { await dl.save({ filename, data: blob }); toast('已导出'); } catch (err) { if (err && err.code !== 'declined') toast('导出失败', err.message || String(err.code)); } break; }
       const aEl = document.createElement('a'); aEl.href = URL.createObjectURL(blob); aEl.download = filename; aEl.click(); break;
     }
-    case 'reset': if (confirm('确定重置所有数据？帖子、评论、行程都会清空。')) { localStorage.removeItem(STORE_KEY); indexedDB.deleteDatabase('cyan-idol-media'); location.reload(); } break;
+    case 'reset': bbConfirm('确认', '确定重置所有数据？帖子、评论、行程都会清空。', () => { localStorage.removeItem(STORE_KEY); indexedDB.deleteDatabase('cyan-idol-media'); location.reload(); }); break;
   }
 });
 /* 导入存档：用挂在 body 上、不会被页面重绘替换掉的文件框（设置页每隔一会儿会重绘，选文件期间原来的输入框被换掉，选完就没反应） */
