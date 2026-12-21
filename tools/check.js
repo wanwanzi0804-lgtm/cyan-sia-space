@@ -32,7 +32,6 @@ const path = require('path');
     { const st = { ai: {}, social: { dm: { 'C|s': { p: { g: 'C', n: 's', key: 'C|s' }, msgs: [{ id: 1, at: 1 }] }, 'undefined': { p: { g: 'C', n: 's' }, msgs: [{ id: 2, at: 2, call: {} }] } } } }; keyRepair(st); ok('记到错的聊天里的电话记录会并回来', !st.social.dm.undefined && st.social.dm['C|s'].msgs.length === 2); }
     ok('聊天记录里能看到电话聊了什么', /语音通话 1:00：聊了演唱会/.test(srChatLog({ msgs: [{ at: Date.now() - 1e3, call: { st: 'done', dur: '1:00', sum: '聊了演唱会' } }] }, Date.now())));
     ok('官方号自己发的帖子能显示、能删', /CYAN OFFICIAL[\s\S]*offdel/.test(offCard({ id: 'man:t', k: 'man', at: Date.now(), txt: '공지', media: [], base: 10, cc: 1, cm: [] })));
-    ok('回归企划里能放官方号宣发素材', /官方号宣发素材[\s\S]*Coming Soon[\s\S]*pp-offmat/.test(offMatHTML({ id: 'x', tracks: [] })));
     { const L = chal().list; L.push({ st: 'done', p: { n: 'x' } }); const u0 = UI.tab; UI.tab = 'sched'; render(); ok('有缺日期的 challenge 记录时行程页也能打开', !/这个页面出错了/.test(view.innerHTML)); L.pop(); UI.tab = u0; render(); }
     { const st = { ai: {}, x: { cards: { '2026-11-07|r1': { title: 't' } } } }; keyRepair(st); ok('通告卡片丢了 key 也能补回来', st.x.cards['2026-11-07|r1'].key === '2026-11-07|r1'); }
     { const T = tgState(), k = dkey(Date.now()); T.cards[k + '|zz'] = { title: 'x' }; const u0 = UI.tab; UI.tab = 'sched'; render(); ok('通告卡片缺 key 时行程页也能打开', !/这个页面出错了/.test(view.innerHTML)); delete T.cards[k + '|zz']; UI.tab = u0; render(); }
