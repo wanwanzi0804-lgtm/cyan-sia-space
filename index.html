@@ -999,7 +999,7 @@ function defaultState() {
   };
 }
 /* 版本戳：每次推更新都会变。打开后每隔几分钟去网站上看一眼，有新的就自动换成新的（主屏幕版不会自己刷新） */
-const BUILD = '20261221075237';
+const BUILD = '20261221080539';
 function buildCheck() { if (location.protocol === 'file:' || !window.fetch) return; fetch(location.pathname + '?bc=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => { const m = t.match(/const BUILD = '([0-9]+)'/); if (!m || m[1] === BUILD || +m[1] < +BUILD) return;
     const busy = () => $('#modal').classList.contains('on') || UI.call || UI.vc || (document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName));
     const go = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(S, (k, v) => k.startsWith('_') ? undefined : v)); } catch (e) { } location.replace(location.pathname + '?v=' + m[1]); };
@@ -4216,7 +4216,6 @@ function ytGrow(v) {
 }
 // 频道里显示的所有内容（MV、Challenge 只读原来的数据，不复制）
 async function ytThumbSet(id, blob) { const Y = yt(), mid = 'yth' + uid(); await idbPut(mid, blob); urlCache[mid] = URL.createObjectURL(blob); const T = Y.thumbs || (Y.thumbs = {}); if (T[id]) idbDel(T[id]); T[id] = mid; save(); }
-/* 一次性：《404》MV 换成她指定的封面（图跟着网页一起发布在 img/ 下面） */
 function ytAll() {
   const SS = salesState(), out = [];
   for (const a of released()) { const mv = SS.mv && SS.mv[a.id]; if (mv && mv.total >= 1) out.push({ id: 'mv:' + a.id, title: `${S.profile.name} - ${albTitle(a)} MV`, kind: '正式 MV', short: false, at: parseD(a.date).getTime(), views: Math.round(mv.total), likes: Math.round(mv.total * (.03 + .02 * srng('mv' + a.id)())), cmts: Math.round(mv.total * .002), alb: a }); }
@@ -8557,7 +8556,7 @@ function socWins(k) {
 // 每天早上排今天的交集：0~2 个，时间要对得上行程
 function socTick() {
   const SO = social(), now = new Date(), today = dkey(now), nm = now.getHours() * 60 + now.getMinutes();
-  for (const f of [worksMig, vcLiveFix, crvMeetClashTick, socDaily, dmPendTick, dmCallTick, dmPolishMig, serimNoteTick, annivTick]) { try { f(); } catch (e) { console.error('mig', f.name, e); } } /* 一次性的数据修复：一个出错不会挡住后面的 */
+  for (const f of [worksMig, ytOffTick, vcLiveFix, crvMeetClashTick, socDaily, dmPendTick, dmCallTick, dmPolishMig, serimNoteTick, annivTick]) { try { f(); } catch (e) { console.error('mig', f.name, e); } } /* 一次性的数据修复：一个出错不会挡住后面的 */
   if (SO.day !== today && now.getHours() >= 8) { SO.day = today; SO.q = SO.q.filter(x => x.day === today); socSchedule(today, nm); socTodoDue(today); }
   // 🧪 测试模式（到 SOC_BOOST_UNTIL 为止）：手上没有待发生的交集时，每隔 20 分钟左右再排一个，十几分钟内就会出现
   if (Date.now() < SOC_BOOST_UNTIL && nm < 1425 && !SO.q.some(x => x.day === today && !x.done) && (!SO.boostAt || Date.now() - SO.boostAt > 20 * 60e3)) {
@@ -12425,61 +12424,138 @@ const WORKS = [
   { name: 'IN BLOOM', type: 'mini', date: '2026-10-19', mood: 'dance', promo: true, tracks: [{ name: 'POP OFF POP OFF', title: true }, { name: 'POOKIE' }, { name: 'DEJA VU' }, { name: 'LOVE IN MY HEART' }],
     intro: 'EP，主打《POP OFF POP OFF》。概念：青春正在盛放（Youth · Freedom · Blooming · Self-expression），不是等某一天成为理想的自己，而是此刻就尽情绽放。Dance / Pop，Synth-pop、Bubblegum、Disco、R&B Pop；明亮、清爽、甜美、自由，有一点复古数码流行和夏日派对感。视觉：夏日青春电影感、花朵、樱花粉 / 天空蓝 / 嫩绿 / 阳光黄 / 奶油白，胶片颗粒、轻微过曝。01 POP OFF POP OFF（主打）：电子 Synth-pop，夏日派对、尽情释放，带 2010 年代电子流行气质。02 POOKIE：Bubblegum Pop，恋爱初期的可爱心动，有 Rap 和集体演唱。03 DEJA VU：复古 Analog Synth 的 Pop Dance，似曾相识的梦幻怀旧。04 LOVE IN MY HEART：明亮的 Pop Dance，勇敢说出喜欢，温暖的结尾。' }
 ];
-const YT_SEED_CM = {
+/* ---------- 官方 YouTube 频道：按真实 K-pop 公司的运营节奏自动发 ----------
+   每次发行按模板排（预告 / 概念物料 / 练习室 / Performance / 独立规划的 Shorts / 幕后 / Live / Vlog），
+   两次回归之间每周也有日常、Shorts、翻唱，节日和纪念日有特别内容。过去的一次补齐，以后到点自动发。
+   她是 solo：原规划里「成员」的内容都是她个人的，「组合 challenge」是和别的艺人一起拍 */
+const YT_CM = {
   teaser: ['티저부터 미쳤다', 'THE VISUALS', '预告就这么好看？？', 'counting down the days', '노래 빨리 풀어줘요ㅠ', '분위기 대박'],
   medley: ['수록곡 다 좋다…', '전곡 타이틀감', 'track 3 is my favorite already', '每首都想听完整版', '앨범 빨리 나와라'],
   prac: ['안무 진짜 깔끔하다', 'her stamina is insane', '练习室版更能看出功底', '표정까지 완벽', '이거 보고 안무 따는 중'],
   chal: ['챌린지 따라했어요!!', 'this song is stuck in my head', '好可爱啊啊啊', '손동작 귀여워ㅠ', '숏츠로 입덕했어요'],
+  pair: ['조합 미쳤다', '둘이 친했어?? 귀여워', '这个组合我嗑了', 'two queens', '케미 좋다ㅋㅋ'],
   behind: ['비하인드 너무 좋아', '幕后好有梗', '촬영장 분위기 좋아보여요', 'she is so funny lol', '이런 거 더 올려주세요'],
   live: ['라이브 실화?', '음색 미쳤다', 'CD를 삼킨 줄', '现场比音源还好听', 'goosebumps'],
   perf: ['퍼포비디오 퀄리티 뭐야', '这个场景太美了', '수록곡도 활동해줘요', 'the choreo deserves more attention', '무대 장인'],
-  vlog: ['데뷔 축하해요!!', '브이로그 자주 해줘요', 'Vlog 好治愈', 'she is so real lol', '편집자님 센스 최고']
+  vlog: ['브이로그 자주 해줘요', 'Vlog 好治愈', 'she is so real lol', '편집자님 센스 최고', '일상 공유해줘서 고마워'],
+  spoil: ['헉 이 부분 뭐야', '스포만 들었는데 벌써 중독', '这段好上头', 'need the full song NOW', '컴백 기다리는 중'],
+  fun: ['ㅋㅋㅋㅋㅋ 귀여워 죽겠다', '笑死我了', 'she is so silly', '웃참 실패한 거 너무 웃겨', '이거 무한반복 중'],
+  tmi: ['TMI 더 알려줘요', '原来她喜欢这个', 'so cute omg', '새로운 사실 알았다', '질문 더 해주세요'],
+  vocal: ['고음 깔끔한 거 봐', '음색이 진짜…', '这段 vocal 好稳', 'her voice is so soothing', '반복재생 중'],
+  cover: ['커버 맛집', '원곡이랑 또 다른 느낌', '这首翻得太好了吧', 'please release this', '정식 음원 내주세요'],
+  greet: ['고마워요 우리도 사랑해', '新年快乐！！', '항상 응원해요', 'love you cyan', '오늘도 예쁘다'],
+  bday: ['생일 축하해요!!', '生日快乐宝宝', 'happy birthday queen', '케이크 귀엽다', '오늘 주인공 🎂'],
+  docu: ['보다가 울었어요ㅠ', '这一路真的不容易', 'so proud of her', '앞으로도 꽃길만', '데뷔 과정 보니까 더 좋아짐']
 };
-/* [日期, 几点, 标题, 类别, 形式, 显示类型, 评论, 播放（粉丝数的几倍）, 是不是 Shorts] */
-const YT_SEED = [
-  ['2025-08-18', 0, "'Touch' Debut Trailer", 'special', 'mid', 'Debut Trailer', 'teaser', [.5, 1.1]],
-  ['2025-08-25', 0, "'Touch' MV Teaser", 'special', 'low', 'MV Teaser', 'teaser', [.6, 1.3]],
-  ['2025-09-04', 18, "'Touch' Dance Practice", 'dance', 'fix', 'Dance Practice', 'prac', [.8, 1.8]],
-  ['2025-09-06', 18, '#Touch Challenge', 'shorts', 'pro', 'Challenge', 'chal', [1.2, 3.5], 1],
-  ['2025-09-08', 18, "'Touch' MV Behind", 'vlog', 'co', 'Behind', 'behind', [.25, .6]],
-  ['2025-09-12', 18, '[DEBUT LOG] 데뷔 첫 주', 'vlog', 'co', 'Vlog', 'vlog', [.3, .7]],
-  ['2025-10-10', 0, "'His Car Isn't Yours' MV Teaser", 'special', 'low', 'MV Teaser', 'teaser', [.4, .9]],
-  ['2025-10-15', 18, "'His Car Isn't Yours' Live Clip", 'vocal', 'live', 'Live Clip', 'live', [.5, 1.1]],
-  ['2025-10-20', 18, "'His Car Isn't Yours' Recording Behind", 'vlog', 'co', 'Behind', 'behind', [.2, .5]],
-  ['2025-12-10', 18, '[Cyan LOG] 데뷔 100일', 'vlog', 'self', 'Vlog', 'vlog', [.25, .55]],
-  ['2026-04-06', 0, "'Delulu Pack' Concept Trailer", 'special', 'mid', 'Concept Trailer', 'teaser', [.6, 1.2]],
-  ['2026-04-13', 0, "'Delulu Pack' Highlight Medley", 'special', 'low', 'Highlight Medley', 'medley', [.35, .8]],
-  ['2026-04-16', 0, "'404' MV Teaser 1", 'special', 'low', 'MV Teaser', 'teaser', [.6, 1.3]],
-  ['2026-04-18', 0, "'404' MV Teaser 2", 'special', 'low', 'MV Teaser', 'teaser', [.6, 1.3]],
-  ['2026-04-22', 18, "'404' Dance Practice", 'dance', 'fix', 'Dance Practice', 'prac', [1, 2.2]],
-  ['2026-04-24', 18, '#404Challenge', 'shorts', 'pro', 'Challenge', 'chal', [1.5, 4], 1],
-  ['2026-04-26', 18, "'404' MV Behind", 'vlog', 'co', 'Behind', 'behind', [.3, .7]],
-  ['2026-04-29', 18, "'404' Performance Video", 'special', 'mid', 'Performance Video', 'perf', [.7, 1.6]],
-  ['2026-05-02', 18, "'Delulu Pack' Jacket Behind", 'vlog', 'co', 'Behind', 'behind', [.2, .5]],
-  ['2026-05-06', 18, "'UNDERDOGS' Special Clip", 'special', 'low', 'Special Clip', 'perf', [.4, .9]],
-  ['2026-05-12', 18, "'404' 활동 비하인드", 'vlog', 'co', 'Behind', 'behind', [.25, .6]],
-  ['2026-10-05', 0, "'IN BLOOM' Concept Film", 'special', 'mid', 'Concept Film', 'teaser', [.6, 1.2]],
-  ['2026-10-12', 0, "'IN BLOOM' Highlight Medley", 'special', 'low', 'Highlight Medley', 'medley', [.35, .8]],
-  ['2026-10-15', 0, "'POP OFF POP OFF' MV Teaser 1", 'special', 'low', 'MV Teaser', 'teaser', [.6, 1.3]],
-  ['2026-10-17', 0, "'POP OFF POP OFF' MV Teaser 2", 'special', 'low', 'MV Teaser', 'teaser', [.6, 1.3]],
-  ['2026-10-21', 18, "'POP OFF POP OFF' Dance Practice", 'dance', 'fix', 'Dance Practice', 'prac', [1, 2.2]],
-  ['2026-10-23', 18, '#POPOFFPOPOFF Challenge', 'shorts', 'pro', 'Challenge', 'chal', [1.5, 4], 1],
-  ['2026-10-25', 18, "'POP OFF POP OFF' MV Behind", 'vlog', 'co', 'Behind', 'behind', [.3, .7]],
-  ['2026-10-28', 18, "'IN BLOOM' Jacket Behind", 'vlog', 'co', 'Behind', 'behind', [.2, .5]],
-  ['2026-10-31', 18, "'POP OFF POP OFF' Dance Practice (Halloween Ver.)", 'dance', 'fix', 'Dance Practice', 'prac', [.6, 1.4]],
-  ['2026-11-04', 18, "'DEJA VU' Live Clip", 'vocal', 'live', 'Live Clip', 'live', [.4, .9]],
-  ['2026-11-09', 18, "'POP OFF POP OFF' 활동 비하인드", 'vlog', 'co', 'Behind', 'behind', [.25, .6]]
-];
+/* 一条：[相对发行日的天数, 几点, 标识, 标题, 类别, 形式, 显示类型, 评论, 播放（粉丝数的几倍）, Shorts] */
+const ytTag = s => '#' + String(s).replace(/[^0-9A-Za-z가-힣]/g, '');
+function ytRelPlan(a) {
+  const T = albTitle(a), A = a.name, B = a.tracks.map(t => t.name).filter(n => n !== T), tg = ytTag(T), fr = ytFriends('ytf' + a.id), debut = a.date === S.profile.debut, ep = a.type !== 'single';
+  const fw = f => f ? `${f.n}${f.g && f.g !== '好友' ? ` (${f.g})` : ''}` : '';
+  if (a.promo === false) return [ /* 没有打歌期的单曲：轻量，重点放在歌和声音上 */
+    [-3, 0, 'lyt', `${tg} 가사 티저 ✍️`, 'shorts', 'pro', 'Shorts · Lyric Teaser', 'spoil', [1.5, 3.5], 1],
+    [-2, 0, 'mvt', `'${T}' MV Teaser`, 'special', 'low', 'MV Teaser', 'teaser', [1.2, 2.5]],
+    [-1, 0, 'spo', `${tg} 노래 스포 🎧`, 'shorts', 'pro', 'Shorts · Song Spoiler', 'spoil', [1.5, 4], 1],
+    [0, 19 * 60, 'kil', `킬링파트 🎙️ ${tg}`, 'shorts', 'pro', 'Shorts · Killing Part', 'vocal', [2, 5], 1],
+    [1, 18 * 60, 'lyr', `제일 좋아하는 가사 💭 ${tg}`, 'shorts', 'self', 'Shorts · Favorite Lyrics', 'vocal', [1.2, 3], 1],
+    [3, 18 * 60, 'liv', `'${T}' Live Clip`, 'vocal', 'live', 'Live Clip', 'live', [.8, 1.8]],
+    [4, 18 * 60, 'voc', `라이브 보컬 하이라이트 🎤 ${tg}`, 'shorts', 'pro', 'Shorts · Vocal Highlight', 'vocal', [1.5, 3.5], 1],
+    [6, 18 * 60, 'mvb', `MV 비하인드 🎬 ${tg}`, 'shorts', 'pro', 'Shorts · MV Behind', 'behind', [1.2, 3], 1],
+    [8, 18 * 60, 'rec', `'${T}' Recording Behind`, 'vlog', 'co', 'Recording Behind', 'behind', [.5, 1.1]],
+    [12, 18 * 60, 'bnd', `'${T}' Band Live`, 'vocal', 'live', 'Band Live', 'live', [.8, 1.8]]
+  ];
+  const L = [
+    /* 官方回归物料 */
+    [-14, 0, 'trl', debut ? `'${T}' Debut Trailer` : `'${A}' Comeback Trailer`, 'special', 'mid', debut ? 'Debut Trailer' : 'Comeback Trailer', 'teaser', [1.5, 3]],
+    [-12, 0, 'cpf', `'${A}' Concept Photo Film`, 'special', 'low', 'Concept Photo Film', 'teaser', [1.2, 2.5]],
+    [-10, 18 * 60, 'cpb', `'${A}' Concept Photo Behind`, 'vlog', 'co', 'Concept Photo Behind', 'behind', [.4, 1]],
+    ...(ep ? [[-9, 0, 'trk', `'${A}' Tracklist 📋`, 'shorts', 'pro', 'Shorts · Tracklist', 'teaser', [1, 2.5], 1], [-6, 0, 'med', `'${A}' Highlight Medley`, 'special', 'low', 'Highlight Medley', 'medley', [.8, 1.6]]] : []),
+    [-4, 0, 'mt1', `'${T}' MV Teaser #1`, 'special', 'low', 'MV Teaser', 'teaser', [1.5, 3]],
+    [-2, 0, 'mt2', `'${T}' MV Teaser #2`, 'special', 'low', 'MV Teaser', 'teaser', [1.5, 3]],
+    [5, 18 * 60, 'pfv', `'${T}' Performance Video`, 'special', 'mid', 'Performance Video', 'perf', [1.5, 3.5]],
+    ...(B[0] ? [[12, 18 * 60, 'spp', `'${B[0]}' Special Performance`, 'special', 'mid', 'Special Performance', 'perf', [1, 2.5]]] : []),
+    /* 练习室 / 舞蹈 */
+    [2, 18 * 60, 'prc', `'${T}' Dance Practice`, 'dance', 'fix', 'Dance Practice', 'prac', [2.5, 5]],
+    [9, 18 * 60, 'mov', `'${T}' Dance Practice (Moving Ver.)`, 'dance', 'fix', 'Dance Practice', 'prac', [1.2, 2.5]],
+    [16, 18 * 60, 'rly', `'${T}' Relay Dance`, 'dance', 'perf', 'Relay Dance', 'prac', [1, 2]],
+    /* Shorts：独立规划的 14 条 */
+    [-7, 18 * 60, 'ss', `${tg} 노래 스포 🎧`, 'shorts', 'pro', 'Shorts · Song Spoiler', 'spoil', [2, 4.5], 1],
+    [-5, 18 * 60, 'cs', `안무 스포 살짝 🤫 ${tg}`, 'shorts', 'pro', 'Shorts · Choreography Spoiler', 'spoil', [2, 5], 1],
+    [-3, 18 * 60, 'mts', `D-3 ${ytTag(A)} 🫧`, 'shorts', 'self', 'Shorts · Teaser', 'teaser', [1.5, 3.5], 1],
+    [-1, 18 * 60, 'mth', `MV Teaser Highlight ${tg}`, 'shorts', 'pro', 'Shorts · MV Teaser Highlight', 'teaser', [2, 4.5], 1],
+    [0, 19 * 60, 'pnt', `포인트 안무 🔥 ${tg}`, 'shorts', 'pro', 'Shorts · Point Dance', 'chal', [3, 7], 1],
+    [1, 18 * 60, 'ch1', `${tg}Challenge`, 'shorts', 'pro', 'Shorts · Dance Challenge', 'chal', [3, 8], 1],
+    ...(fr[0] ? [[2, 18 * 60, 'chp', `${tg}Challenge with ${fw(fr[0])}`, 'shorts', 'pro', 'Shorts · Pair Challenge', 'pair', [3.5, 10], 1]] : []),
+    [3, 18 * 60, 'mbs', `MV 비하인드 🎬 ${tg}`, 'shorts', 'pro', 'Shorts · MV Behind', 'behind', [1.5, 3.5], 1],
+    [4, 18 * 60, 'vh', `라이브 보컬 하이라이트 🎤 ${tg}`, 'shorts', 'pro', 'Shorts · Vocal Highlight', 'vocal', [1.5, 3.5], 1],
+    [5, 21 * 60, 'fm', `오늘도 웃음 참기 실패 😂`, 'shorts', 'self', 'Shorts · Funny Moments', 'fun', [2, 5], 1],
+    [6, 18 * 60, 'ch2', fr[1] ? `${tg}Challenge with ${fw(fr[1])}` : `${tg}Challenge 2탄`, 'shorts', 'pro', fr[1] ? 'Shorts · Pair Challenge' : 'Shorts · Dance Challenge', fr[1] ? 'pair' : 'chal', [3, 8], 1],
+    [7, 18 * 60, 'rbs', `녹음실 비하인드 🎙️ ${tg}`, 'shorts', 'pro', 'Shorts · Recording Behind', 'behind', [1.2, 3], 1],
+    [9, 21 * 60, 'tmi', `${S.profile.name || 'Cyan'} TMI 타임 ⏰`, 'shorts', 'self', 'Shorts · TMI', 'tmi', [1.5, 3.5], 1],
+    [12, 18 * 60, 'unr', `미공개 컷 📸 ${ytTag(A)}`, 'shorts', 'pro', 'Shorts · Unreleased Clip', 'behind', [1.5, 3.5], 1],
+    /* 幕后 */
+    [4, 18 * 60, 'mvb', `'${T}' MV Behind`, 'vlog', 'co', 'MV Behind', 'behind', [.6, 1.3]],
+    [8, 18 * 60, 'jkb', `'${A}' Jacket Behind`, 'vlog', 'co', 'Jacket Behind', 'behind', [.4, 1]],
+    [11, 18 * 60, 'rcb', `'${T}' Recording Behind`, 'vlog', 'co', 'Recording Behind', 'behind', [.4, 1]],
+    [20, 18 * 60, 'prb', `'${T}' 활동 비하인드`, 'vlog', 'co', 'Promotion Behind', 'behind', [.5, 1.2]],
+    /* Live / Special Clip：挑适合的歌 */
+    [7, 18 * 60, 'otl', `'${T}' One Take Live`, 'vocal', 'live', 'One Take Live', 'live', [.8, 1.8]],
+    ...(B[1] ? [[10, 18 * 60, 'scl', `'${B[1]}' Special Clip`, 'special', 'low', 'Special Clip', 'perf', [.8, 1.8]]] : []),
+    ...(B[2] ? [[14, 18 * 60, 'blv', `'${B[2]}' Live Clip`, 'vocal', 'live', 'Live Clip', 'live', [.6, 1.4]]] : []),
+    /* Vlog / 采访 */
+    debut ? [7, 18 * 60, 'doc', `[DEBUT DOCUMENTARY] 데뷔까지의 기록`, 'special', 'mid', 'Debut Documentary', 'docu', [1, 2]] : [13, 18 * 60, 'log', `[${S.profile.name || 'Cyan'} LOG] '${A}' 활동 첫 주`, 'vlog', 'co', 'Vlog', 'vlog', [.5, 1.2]],
+    debut ? [10, 18 * 60, 'dwb', `Debut Week Behind`, 'vlog', 'co', 'Debut Week Behind', 'behind', [.6, 1.3]] : [15, 18 * 60, 'tmv', `'${A}' TMI Interview`, 'vlog', 'co', 'TMI Interview', 'tmi', [.5, 1.1]]
+  ];
+  return L;
+}
+/* 和她一起拍 challenge 的：她认识的艺人好友里挑，每次发行固定 */
+function ytFriends(seed) { const L = ((S.chal && S.chal.friends) || []).filter(f => f.n && f.g && f.g !== '好友'), r = srng(seed), out = []; const c = L.slice(); while (c.length && out.length < 2) out.push(c.splice(Math.floor(r() * c.length), 1)[0]); return out; }
+const YT_VCOVER = ['IU - 밤편지', '태연 - 11:11', 'NewJeans - Ditto', "Ariana Grande - we can't be friends", 'SZA - Snooze', 'Olivia Rodrigo - drivers license', '백예린 - Square', 'Sabrina Carpenter - Espresso'];
+const YT_DCOVER = ['aespa - Supernova', 'IVE - HEYA', 'ILLIT - Magnetic', 'LE SSERAFIM - CRAZY', 'NewJeans - Supernatural', 'KISS OF LIFE - Midas Touch', 'TWICE - Strategy', 'BABYMONSTER - DRIP'];
+const YT_VLOG = ['연습실에서 보낸 하루', '쉬는 날 브이로그', '카페 투어 ☕', '헤어샵 따라오기', '혼자 한강 산책', '요즘 빠진 것들', '연습 끝나고 야식 먹방', '방 정리하는 날', '보컬 레슨 브이로그', '스케줄 많은 하루'];
+/* 两次回归之间：每周一条（有时两条），按比例混合 vlog / Shorts / 采访 / 翻唱 */
+function ytWeekItem(wk, k) { const r = srng('ytw' + wk + k), x = r(), nm = S.profile.name || 'Cyan';
+  if (x < .24) return ['wvl', `[${nm} LOG] ${YT_VLOG[Math.floor(r() * YT_VLOG.length)]}`, 'vlog', 'co', 'Weekly Vlog', 'vlog', [.5, 1.2]];
+  if (x < .33) return ['dia', `${nm} Diary 📔`, 'vlog', 'self', 'Diary', 'vlog', [.4, 1]];
+  if (x < .42) return ['tmv', `${nm} TMI Interview`, 'vlog', 'co', 'TMI Interview', 'tmi', [.4, 1]];
+  if (x < .54) { const c = YT_VCOVER[Math.floor(r() * YT_VCOVER.length)]; return ['vcv', `Special Cover | ${c}`, 'vocal', 'live', 'Special Cover', 'cover', [1, 2.5], 0, c]; }
+  if (x < .65) { const c = YT_DCOVER[Math.floor(r() * YT_DCOVER.length)]; return ['dcv', `Dance Cover | ${c}`, 'dance', 'perf', 'Dance Cover', 'cover', [1.5, 3.5], 0, c]; }
+  const S0 = [['sc', '셀카캠 📱 오늘의 나', 'Shorts · Selfie Cam', 'fun'], ['tot', 'This or That 🤔', 'Shorts · This or That', 'tmi'], ['rd', '랜덤 플레이 댄스 🎲', 'Shorts · Random Dance', 'chal'], ['gs', '노래 맞히기 🎵', 'Shorts · Guess The Song', 'fun'], ['tnl', '웃음 참기 챌린지 😂', 'Shorts · Try Not To Laugh', 'fun'], ['rt', '하루 루틴 ☀️', 'Shorts · Daily Routine', 'vlog'], ['fp', '제일 좋아하는 파트 💗', "Shorts · Favorite Part", 'vocal'], ['bs', '최애 수록곡 소개 🎧', 'Shorts · Favorite B-side', 'vocal']][Math.floor(r() * 8)];
+  return [S0[0], S0[1], 'shorts', 'self', S0[2], S0[3], [1.5, 4], 1]; }
+/* 节日和纪念日 */
+function ytDays(y) { const nm = S.profile.name || 'Cyan', deb = S.profile.debut || '2025-09-01', bd = (S.profile.birth || '2007-08-29').slice(5), age = y - +deb.slice(0, 4), out = [];
+  out.push([`${y}-${bd}`, 0, 'bd1', `HAPPY ${nm.toUpperCase()} DAY 🎂`, 'shorts', 'self', 'Shorts · Birthday', 'bday', [2, 5], 1], [`${y}-${bd}`, 18 * 60, 'bd2', `${nm} Birthday Behind 🎂`, 'vlog', 'co', 'Birthday Video', 'bday', [.6, 1.4]]);
+  const d100 = addDays(deb, 99); if (d100.startsWith(y + '-')) out.push([d100, 18 * 60, 'd100', `First 100 Days 💐`, 'vlog', 'self', 'First 100 Days', 'docu', [.6, 1.4]]);
+  if (age >= 1) out.push([`${y}-${deb.slice(5)}`, 0, 'an1', `${age === 1 ? '1st' : age === 2 ? '2nd' : age === 3 ? '3rd' : age + 'th'} Anniversary Film`, 'special', 'mid', 'Anniversary Film', 'docu', [1, 2]], [`${y}-${deb.slice(5)}`, 18 * 60, 'an2', `Debut Anniversary Special Live`, 'vocal', 'live', 'Anniversary Special', 'live', [.8, 1.8]]);
+  out.push([`${y}-10-31`, 18 * 60, 'hlw', 'Happy Halloween 🎃', 'shorts', 'self', 'Shorts · Special Day', 'fun', [1.5, 4], 1],
+    [`${y}-12-12`, 18 * 60, 'sgb', `${y + 1} Season's Greetings Behind`, 'vlog', 'co', "Season's Greetings Behind", 'behind', [.4, 1]],
+    [`${y}-12-24`, 18 * 60, 'xmc', `Christmas Special Cover | ${['Mariah Carey - All I Want for Christmas Is You', 'Wham! - Last Christmas', 'Ariana Grande - Santa Tell Me'][y % 3]}`, 'vocal', 'live', 'Special Cover', 'cover', [1, 2.5]],
+    [`${y}-12-25`, 0, 'xms', 'Merry Christmas 🎄', 'shorts', 'self', 'Shorts · Special Day', 'greet', [1.5, 3.5], 1],
+    [`${y + 1}-01-01`, 0, 'ny', '새해 복 많이 받으세요 🎍', 'shorts', 'self', 'Shorts · Greeting', 'greet', [1.5, 3.5], 1]);
+  const lunar = { 2025: ['2025-10-06'], 2026: ['2026-02-17', '2026-09-25'], 2027: ['2027-02-06', '2027-09-15'] }[y] || [];
+  for (const d of lunar) out.push([d, 0, 'hol', '명절 인사 🙇‍♀️', 'shorts', 'self', 'Shorts · Greeting', 'greet', [1, 2.5], 1]);
+  return out.filter(x => x[0] > deb || x[2].startsWith('an')); }
+/* 到现在为止官方频道该发的全部内容（MV 本身走销量那边，不在这里） */
+function ytOffList(until) { const deb = S.profile.debut || '2025-09-01', rel = released().filter(a => a.date >= deb), out = [];
+  const near = dk => rel.some(a => dk >= addDays(a.date, -14) && dk <= addDays(a.date, 21));
+  for (const a of rel) for (const [o, m, key, title, cat, fmt, kind, cm, mul, short] of ytRelPlan(a)) out.push({ id: `yo:${a.id}:${key}`, dk: addDays(a.date, o), m, title, cat, fmt, kind, cm, mul, short });
+  for (let y = +deb.slice(0, 4); y <= +dkey(until).slice(0, 4); y++) for (const [dk, m, key, title, cat, fmt, kind, cm, mul, short] of ytDays(y)) out.push({ id: `yo:${dk}:${key}`, dk, m, title, cat, fmt, kind, cm, mul, short });
+  for (let wk = addDays(deb, 21); wk <= dkey(until); wk = addDays(wk, 7)) { if (near(wk) || near(addDays(wk, 6))) continue;
+    const r = srng('ytwd' + wk), n = r() < .35 ? 2 : 1;
+    for (let k = 0; k < n; k++) { const [key, title, cat, fmt, kind, cm, mul, short, orig] = ytWeekItem(wk, k), dk = addDays(wk, Math.floor(r() * 7)); out.push({ id: `yo:${wk}:${k}:${key}`, dk, m: short ? 18 * 60 + 30 * k : 18 * 60, title, cat, fmt, kind, cm, mul, short, orig }); } }
+  return out.filter(x => srTs(x.dk, x.m) <= until); }
+function ytOffTick() { const Y = yt(), now = Date.now(); if (!S.worksV1 || (Y.offAt && now - Y.offAt < 10 * 60e3)) return; Y.offAt = now;
+  const done = Y.off || (Y.off = {}), first = !Y.offSince; if (first) { Y.offSince = now; Y.vids = Y.vids.filter(v => !String(v.id).startsWith('vs')); } const nm = S.profile.name || 'Cyan', f = S.profile.followers || 15000, debT = parseD(S.profile.debut || '2025-09-01').getTime(); let n = 0;
+  for (const x of ytOffList(now)) { if (done[x.id]) continue; done[x.id] = 1; const at = srTs(x.dk, x.m), r = srng('yo' + x.id), past = at < Y.offSince;
+    const grow = past ? clamp(.45 + .55 * (at - debT) / Math.max(1, now - debT), .35, 1) : 1, base = Math.round(f * 2.5 * (x.mul[0] + (x.mul[1] - x.mul[0]) * r()) * grow);
+    const v = { id: x.id, plan: null, title: x.short || x.title.includes(nm) ? x.title : `${nm} ${x.title}`, cat: x.cat, fmt: x.fmt, kind: x.kind, short: !!x.short, parts: [nm], song: '', orig: x.orig || '', pubAt: at, cost: 0, base, q: 1, viral: 1, viralAt: 0, views: 0, likes: 0, cmts: 0, fanTot: past ? 0 : Math.round(base * rand(.002, .005)), fanGot: 0, fanDone: 1, cm: pickN(YT_CM[x.cm] || YT_CM.vlog, 3) };
+    Y.vids.push(v); ytGrow(v); n++; }
+  if (n) { Y.vids.sort((a, b) => b.pubAt - a.pubAt); save(); } }
 function seedWorks() { if (S.worksV1) return; S.worksV1 = 1;
-  S.profile.debut = '2025-09-01'; const nm = S.profile.name || 'Cyan', f = S.profile.followers || 15000, debutT = parseD(S.profile.debut).getTime(), now = Date.now();
+  S.profile.debut = '2025-09-01'; const now = Date.now();
   S.disco = WORKS.filter(w => w.date <= dkey(now)).map(w => ({ id: 'w' + w.date.replace(/-/g, ''), name: w.name, type: w.type, date: w.date, intro: w.intro, mood: w.mood, promo: w.promo, tracks: w.tracks.map(t => ({ name: t.name, title: !!t.title })) }));
   syncSongs(); const SS = salesState(); delete SS.albV; delete SS.bf;
-  const Y = yt();
-  for (const [dk, h, title, cat, fmt, kind, cm, mul, short] of YT_SEED) { const at = srTs(dk, h * 60); if (at > now) continue;
-    const r = srng('yts' + dk + title), grow = clamp(.45 + .55 * (at - debutT) / Math.max(1, now - debutT), .35, 1), base = Math.round(f * 2.5 * (mul[0] + (mul[1] - mul[0]) * r()) * grow); /* 和 MV 播放量对得上：练习室大概是 MV 的十几分之一 */
-    const v = { id: 'vs' + dk.replace(/-/g, '') + Math.floor(r() * 1e4), plan: null, title: `${nm} ${title}`, cat, fmt, kind, short: !!short, parts: [nm], song: '', orig: '', pubAt: at, cost: 0, base, q: 1, viral: 1, viralAt: 0, views: 0, likes: 0, cmts: 0, fanTot: 0, fanGot: 0, fanDone: 1, cm: pickN(YT_SEED_CM[cm], 3) };
-    Y.vids.push(v); ytGrow(v); }
-  Y.vids.sort((a, b) => b.pubAt - a.pubAt); save(); }
+  const Y = yt(); Y.vids = Y.vids.filter(v => !String(v.id).startsWith('vs')); delete Y.offAt; ytOffTick(); save(); }
 /* 已经开了新档但还没有作品的：补上（出道日改回 9/1） */
 function worksMig() { if (S.worksV1 || !S.serimLove || S.serimLove.since !== LOVE_SINCE || disco().length) return; seedWorks(); }
 /* 导出存档（连同照片视频）。成功（或至少已经交给浏览器下载）返回 true */
