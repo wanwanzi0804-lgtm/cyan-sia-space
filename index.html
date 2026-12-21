@@ -881,6 +881,10 @@ body.homemode main{padding:0 22px}
 .cm-chips svg{flex:none}
 .fab{position:fixed;z-index:25;right:max(16px,calc(50vw - 264px));bottom:calc(var(--tabH,60px) + 16px);width:54px;height:54px;border:0;border-radius:27px;background:var(--text);color:var(--bg);font-size:28px;line-height:1;display:grid;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.18)}
 body.typing .fab{display:none}
+.qr-t{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.qr-t .field:first-child{grid-column:1/-1}.qr-t .field{margin:0;min-width:0}.qr-t input{min-width:0;width:100%}
+.qr-g{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 10px}.qr-gb{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:inherit;cursor:pointer;text-align:left}.qr-gb b{font-size:15px}.qr-gb span{font-size:12px;color:var(--muted)}.qr-gb.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.qr-res{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--bg)}.qr-empty{padding:12px;text-align:center;border-radius:12px;background:var(--bg);font-size:13px}
+.adm-more>summary{cursor:pointer;color:var(--muted);font-size:14px;list-style:none}.adm-more>summary::-webkit-details-marker{display:none}.adm-more>summary::after{content:' ▾'}.adm-more[open]>summary::after{content:' ▴'}.adm-form{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 </style>
 </head>
 <body>
@@ -4437,7 +4441,7 @@ function mgrMe(k) { const [ko, zh] = pick(ME_SAY[k]), M = mgrChat(); M.chat.push
 function mgrReply(t, now) { for (const [i, m] of mgrSplit(t).entries()) { mgrQ = Math.max(Date.now(), mgrQ) + (i ? 900 + Math.random() * 2200 : now ? 200 : 1200 + Math.random() * 1500); setTimeout(() => { mgrSay(m, null, true); save(); }, mgrQ - Date.now()); } }
 /* 她说想给某个行程的粉丝准备东西：把接活动时那张选礼物的卡片再发一次（排在这次回复后面） */
 function mgrGiftAsk(date, title) {
-  if (date < dkey(Date.now())) return; const L = rulesFor(date).filter(r => GIFT_CATS.includes(r.cat) && !isPrivRule(r)), kw = String(title || '').split(/[\s·,，、]+/).filter(w => w.length > 1);
+  if (date < dkey(Date.now())) return; const L = rulesFor(date).filter(r => giftOK(r) && !isPrivRule(r)), kw = String(title || '').split(/[\s·,，、]+/).filter(w => w.length > 1);
   const r = L.find(x => kw.some(w => (x.title || '').includes(w))) || (L.length === 1 ? L[0] : null); if (!r) return;
   setTimeout(() => { const M = mgrChat(); for (const m of M.chat) if (m.card && m.card.type === 'gift' && m.card.id === r.id && !m.res) m.res = '已重新发'; const sel = String(r.gift || '').split(',').filter(c => giftInfo(c));
     mgrQ = Math.max(Date.now(), mgrQ) + 1200 + Math.random() * 1500; setTimeout(() => { mgrSay([`${toKo(r.title)} 역조공 뭐로 할까요?`, `${r.title}给粉丝准备什么？`], { type: 'gift', id: r.id, cat: r.cat, sel }, true); save(); mgrRefresh(); }, mgrQ - Date.now()); }, 0);
@@ -11475,6 +11479,32 @@ function presetListHTML() {
   const dice = list.length > 1 ? `<button class="preset dice" data-act="prand">🎲 随机一个${UI.presetQ ? '搜索结果' : `「${esc(UI.presetCat)}」行程`}<span class="muted">点一次换一个，时间在下面填</span></button>` : '';
   return list.length ? dice + list.map(([c, t, l]) => `<button class="preset" data-act="preset" data-c="${esc(c)}" data-t="${esc(t)}" data-l="${esc(l)}"><span class="chip" style="background:${CATS[c] || '#999'}">${esc(c)}</span><b>${esc(t)}</b>${l ? `<span class="muted">📍 ${esc(l)}</span>` : ''}</button>`).join('') : '<div class="muted" style="padding:8px">没有匹配的预设，可以直接在下面手动填写</div>';
 }
+/* 行程后台：一键随机。时间自己定，内容在 A（上课 / 活动 / 综艺）或 B（签售 / 电台 / 公演）里纯随机，可以一直点，时间不变 */
+const QR_G = { A: ['上课', '活动', '综艺'], B: ['签售', '电台', '公演'] };
+const qrPool = g => QR_G[g].flatMap(c => (PRESETS[c] || []).map(x => [c, ...x])).filter(([, t]) => !popSmall(t));
+function qrRoll() { const L = qrPool(UI.qrG), cur = UI.qr; let it = pick(L); for (let i = 0; i < 8 && cur && it[1] === cur.title && (it[2] || '') === cur.loc0; i++) it = pick(L);
+  const [cat, title, loc] = it, o = { cat, title, loc0: loc || '', loc: loc || '' };
+  if (cat === '签售') { const on = /视频|线上|Online/i.test(title); o.signMode = on ? 'on' : 'off';
+    if (on) { o.loc = '公司'; const h = (title.match(/（([A-Za-z ]+)）/) || [])[1]; o.host = h ? h.toUpperCase() : pick(SIGN_HOSTS); }
+    else { if (!o.loc || o.loc === '公司' || /签售场|唱片店/.test(o.loc)) o.loc = pick(SIGN_VENUES); o.host = /Apple Music/.test(title) ? 'APPLE MUSIC' : signHostFor(o.loc); }
+    o.note = `${on ? '视频签售' : '线下签售'} · 主办 ${o.host}`; }
+  UI.qr = o; }
+function qrBoxHTML() { const o = UI.qr; if (!o) return `<div class="qr-empty muted">选一个分类，内容会自动随机</div>`;
+  return `<div class="qr-res"><span class="chip" style="background:${CATS[o.cat] || '#999'}">${esc(o.cat)}</span><div style="flex:1;min-width:0"><b>${esc(o.title)}</b>${o.loc ? `<div class="muted">📍 ${esc(o.loc)}</div>` : ''}${o.note ? `<div class="muted">${esc(o.note)}</div>` : ''}</div><button class="btn ghost sm" data-act="qroll">🎲 换一个</button></div>
+    ${giftOK(o) ? `<div class="field" style="margin-top:10px"><label>粉丝回礼 / 逆应援 <span class="muted">（结束时扣款）</span></label>${giftMultiHTML('q', o.cat, '')}</div>` : ''}`; }
+function qrCardHTML() { const d = UI.qrDate || UI.schedDate || dkey(Date.now());
+  return `<div class="card qr">
+    <b>快速添加</b>
+    <div class="qr-t"><div class="field"><label>日期</label><input type="date" id="q-date" value="${d}"></div><div class="field"><label>开始</label><input type="time" id="q-start" value="${UI.qrS || ''}"></div><div class="field"><label>结束</label><input type="time" id="q-end" value="${UI.qrE || ''}"></div></div>
+    <div class="qr-g">${Object.entries(QR_G).map(([g, L]) => `<button class="qr-gb ${UI.qrG === g ? 'on' : ''}" data-act="qrg" data-g="${g}"><b>${g}</b><span>${L.join(' · ')}</span></button>`).join('')}</div>
+    <div id="qr-box">${qrBoxHTML()}</div>
+    <div class="row" style="margin-top:10px"><span class="muted" style="font-size:12px">凌晨 0～5 点的算前一天</span><span class="sp"></span><button class="btn primary" data-act="qadd" ${UI.qr ? '' : 'disabled'}>添加</button></div>
+  </div>`; }
+function qrAdd() { const o = UI.qr; if (!o) return; const date = $('#q-date').value, st = $('#q-start').value, en = $('#q-end').value;
+  if (!date) return toast('请选择日期'); if (!st || !en) return toast('请填写开始和结束时间');
+  const r = { id: uid(), title: o.title, cat: o.cat, start: st, end: en, loc: o.loc, repeat: 'once', days: [], date: toMin(st) < DAY_CUT ? addDays(date, 1) : date, note: o.note || '', createdAt: Date.now(), gift: giftOK(o) ? giftMultiVal('q') : '' };
+  if (o.signMode) { r.signMode = o.signMode; r.host = o.host; }
+  S.schedule.rules.push(r); UI.qrDate = date; UI.qrS = st; UI.qrE = en; UI.qr = null; UI.qrG = null; save(); const sc = $('#sheet').scrollTop; openModal(adminHTML()); syncRepFields(); $('#sheet').scrollTop = sc; render(); toast('已添加行程', `${r.title} · ${r.start}-${r.end}`); }
 function adminHTML(edit) {
   const r = edit || { title: '', cat: '练习', start: '', end: '', loc: '', repeat: 'once', days: [], date: UI.schedDate, note: '' };
   UI.presetCat = UI.presetCat || '打歌';
@@ -11482,15 +11512,16 @@ function adminHTML(edit) {
   const finished = x => x.repeat === 'once' && (S.schedule.done[x.date + '|' + x.id] || x.date < tk || (x.date === tk && toMin(x.end) <= nm));
   const list = S.schedule.rules.filter(x => !finished(x)).sort((a, b) => (a.repeat + a.date + a.start).localeCompare(b.repeat + b.date + b.start));
   const doneList = S.schedule.rules.filter(finished).sort((a, b) => (b.date + b.start).localeCompare(a.date + a.start)); // 最近完成的在前
-  const rep = x => x.repeat === 'daily' ? '每天' : x.repeat === 'weekly' ? '每周' + (x.days || []).sort().map(d => WD[d]).join('') : x.date;
+  const rep = x => x.repeat === 'daily' ? '每天' : x.repeat === 'weekly' ? '每周' + (x.days || []).sort().map(d => WD[d]).join('') : `${+x.date.slice(5, 7)}/${+x.date.slice(8)}`;
   return `<div class="row"><h3 style="flex:1">⚙ 行程后台</h3><button class="btn ghost sm" data-act="close">完成</button></div>
-  ${edit ? '' : `<div class="card">
-    <b>从预设选择</b> <span class="muted">选好后在下面填写时间</span>
+  ${edit ? '' : qrCardHTML()}
+  ${edit ? '' : `<details class="card adm-more" ${UI.admMore ? 'open' : ''}><summary data-act="admmore">从预设选择 / 手动填写</summary>
+    <div class="muted" style="margin:8px 0 0">选好后在下面填写时间</div>
     <input id="preset-q" placeholder="搜索预设，如：Music Bank、校庆、签售" value="${esc(UI.presetQ || '')}" style="margin:8px 0">
     <div class="pcats">${Object.keys(PRESETS).map(c => `<button class="pcat ${CAT_GAP.includes(c) ? 'gap ' : ''}${c === UI.presetCat && !UI.presetQ ? 'on' : ''}" data-act="pcat" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>
     <div class="plist" id="plist">${presetListHTML()}</div>
-  </div>`}
-  <div class="card" id="r-form">
+  `}
+  <div class="${edit ? 'card' : 'adm-form'}" id="r-form">
     <b>${edit ? '编辑行程' : '行程详情'}</b>
     <input type="hidden" id="r-id" value="${edit ? edit.id : ''}">
     <div class="field" style="margin-top:8px"><label>标题</label><input id="r-title" value="${esc(r.title)}" placeholder="选择预设或直接输入"></div>
@@ -11502,16 +11533,11 @@ function adminHTML(edit) {
       <div class="field"><label>结束时间</label><input type="time" id="r-end" value="${r.end}"></div>
     </div>
     ${ruleExtraHTML(r)}
-    <div class="field"><label>重复</label><select id="r-rep">
-      <option value="once" ${r.repeat === 'once' ? 'selected' : ''}>仅一次（指定日期）</option>
-      <option value="weekly" ${r.repeat === 'weekly' ? 'selected' : ''}>每周（选择星期）</option>
-      <option value="daily" ${r.repeat === 'daily' ? 'selected' : ''}>每天</option></select></div>
-    <div class="field" id="r-days-f"><label>星期</label><div class="days">${[1, 2, 3, 4, 5, 6, 0].map(d => `<label><input type="checkbox" value="${d}" ${(r.days || []).includes(d) ? 'checked' : ''}>周${WD[d]}</label>`).join('')}</div></div>
     <div class="field" id="r-date-f"><label>日期</label><input type="date" id="r-date" value="${r.date && r.start && toMin(r.start) < DAY_CUT ? addDays(r.date, -1) : r.date || UI.schedDate}"><div class="muted" style="font-size:11.5px;margin-top:3px">凌晨 0～5 点的行程算在前一天（选前一天的日期就行）</div></div>
-    <div class="field"><label>粉丝回礼 / 逆应援 <span class="muted">（公开行程可选，结束时扣款）</span></label>${giftMultiHTML('r', '', r.gift)}</div>
+    <div class="field" id="r-gift-f" style="${giftOK(r) ? '' : 'display:none'}"><label>粉丝回礼 / 逆应援 <span class="muted">（结束时扣款）</span></label>${giftMultiHTML('r', '', r.gift)}</div>
     <div class="field"><label>备注</label><input id="r-note" value="${esc(r.note)}"></div>
     <div class="row"><span class="sp"></span>${edit ? '<button class="btn ghost" data-act="admin">取消编辑</button>' : ''}<button class="btn primary" data-act="rsave">${edit ? '保存修改' : '添加到行程'}</button></div>
-  </div>
+  </div>${edit ? '' : '</details>'}
   <div class="card">
     <b>已添加的行程（${list.length}）</b>
     ${list.length ? list.map(x => `<div class="rule"><span class="chip" style="background:${CATS[x.cat] || '#999'}">${esc(x.cat)}</span><div style="flex:1;min-width:0"><b>${esc(x.title)}</b><div class="muted">${rep(x)} · ${x.start}-${x.end}${x.loc ? ' · ' + esc(x.loc) : ''}</div></div>
@@ -11532,16 +11558,13 @@ function ruleExtraHTML(r) {
 function prepGuess(title, cat) { const t = title || ''; return /录音|녹음/.test(t) ? 'rec' : /企划|回归.*会议|会议.*回归/.test(t) ? 'meet' : cat === '练习' && /舞|编舞|안무|回归/.test(t) ? 'dance' : /MV|뮤비/.test(t) ? 'mv' : /概念照|预告照|封面|画报/.test(t) && cat === '物料' ? 'photo' : cat === '物料' && /Dance Practice|花絮|宣传|物料|预告/.test(t) ? 'promo' : ''; }
 function syncWorkField() { try { signModeSync(); } catch (e) { }
   const f = $('#r-work-f'); if (!f) return; const cat = $('#r-cat').value, title = $('#r-title').value;
-  const on = isMusicRule({ cat, title }); f.style.display = on ? '' : 'none';
+  const on = isMusicRule({ cat, title }); f.style.display = on ? '' : 'none'; { const gf = $('#r-gift-f'); if (gf) gf.style.display = giftOK({ cat, title }) ? '' : 'none'; }
   $('#r-wnew').style.display = on && $('#r-work').value === '__new' ? '' : 'none';
   const g = $('#r-cbt-f'), sel = $('#r-cbt'), ok = false; g.style.display = 'none'; /* 回归准备从回归卡片里排，不混在日常行程里 */
   if (ok) { [...sel.options].forEach(op => { if (op.value) op.hidden = op.dataset.c !== cat; }); if (!sel.dataset.touched) { const v = prepGuess(title, cat); sel.value = v && PREP_CAT[cat].includes(v) ? v : ''; } else if (sel.selectedOptions[0]?.hidden) sel.value = ''; }
 }
 function syncRepFields() {
   syncWorkField();
-  const v = $('#r-rep')?.value; if (!v) return;
-  $('#r-days-f').style.display = v === 'weekly' ? '' : 'none';
-  $('#r-date-f').style.display = v === 'once' ? '' : 'none';
 }
 // 逆应援 / 粉丝回礼：每个公开行程可以选准备什么，行程结束时从你余额扣，粉丝会记得
 const GIFTS = {
@@ -11552,6 +11575,8 @@ const GIFTS = {
   special: { name: '特别活动逆应援', short: '特别逆应援', sizes: [['普通小礼物', 100000, 300000], ['完整现场逆应援', 300000, 800000]], cats: ['签售', '活动', '公演', '演唱会', '打歌'], mem: ['{n}准备的礼物太用心了', '纪念日礼物收到了 好幸福', '{n}每次都这么宠粉', '特别准备的礼物我会珍藏一辈子'] }
 };
 const GIFT_CATS = ['打歌', '签售', '活动', '公演', '演唱会'];
+/* 粉丝回礼只在这些行程里出现：签售、公演、演唱会、打歌，活动里只有粉丝见面会 / 生日会这种 */
+const giftOK = r => !/线上|视频|Online|Podcast/i.test(r.title || '') && (['签售', '公演', '演唱会', '打歌'].includes(r.cat) || (r.cat === '活动' && /见面会|生日|Fan|粉丝/i.test(r.title || '')));
 // 两步选：先选类型，再选规模（只有一档的就不用选）
 function giftPickHTML(id, cat, val) {
   const [vt, vs] = (val || '').split(':'), types = Object.entries(GIFTS).filter(([, g]) => !cat || g.cats.includes(cat));
@@ -11589,7 +11614,7 @@ function giftLine() { const m = (S.fanMem || []).filter(x => Date.now() - x.at <
 // 有结果、或者旧版本已结算过的都算去了
 function giftBackfillList() {
   const today = dkey(Date.now()), R = S.schedule.res || {}, P = S.giftPaid || {}, out = [];
-  for (let i = 0; i <= 14; i++) { const k = addDays(today, -i); for (const r of rulesFor(k)) { const key = k + '|' + r.id, x = R[key]; if (!(x || fanState().credited[key]) || (x && ['旷', '缺'].includes(x.grade)) || !GIFT_CATS.includes(r.cat) || P[key] || r.gift) continue; out.push({ key, r, k }); } }
+  for (let i = 0; i <= 14; i++) { const k = addDays(today, -i); for (const r of rulesFor(k)) { const key = k + '|' + r.id, x = R[key]; if (!(x || fanState().credited[key]) || (x && ['旷', '缺'].includes(x.grade)) || !giftOK(r) || P[key] || r.gift) continue; out.push({ key, r, k }); } }
   return out.slice(0, 20);
 }
 function giftBackfillHTML(list) {
@@ -11608,10 +11633,9 @@ function signModeSync() { const f = $('#r-mode-f'), t = ($('#r-title') || {}).va
 function locQSync() { signModeSync(); const q = $('#r-locq'); if (!q) return; q.style.display = $('#r-cat').value === '其他' ? '' : 'none'; $$('#r-locq .pcat').forEach(b => b.classList.toggle('on', b.dataset.l === $('#r-loc').value)); }
 function saveRule() {
   const title = $('#r-title').value.trim(); if (!title) return toast('请填写标题');
-  const r = { id: $('#r-id').value || uid(), title, cat: $('#r-cat').value, start: $('#r-start').value || '09:00', end: $('#r-end').value || '10:00', loc: $('#r-loc').value.trim(), repeat: $('#r-rep').value, days: $$('#r-days-f input:checked').map(i => +i.value), date: $('#r-date').value, note: $('#r-note').value.trim() };
+  const r = { id: $('#r-id').value || uid(), title, cat: $('#r-cat').value, start: $('#r-start').value || '09:00', end: $('#r-end').value || '10:00', loc: $('#r-loc').value.trim(), repeat: 'once', days: [], date: $('#r-date').value, note: $('#r-note').value.trim() };
   if (!$('#r-start').value || !$('#r-end').value) return toast('请填写开始和结束时间');
-  if (r.repeat === 'weekly' && !r.days.length) return toast('请至少选择一个星期');
-  if (r.repeat === 'once' && !r.date) return toast('请选择日期');
+  if (!r.date) return toast('请选择日期');
   if (r.repeat === 'once' && toMin(r.start) < DAY_CUT) r.date = addDays(r.date, 1); // 凌晨的：其实是第二天的日期
   const i = S.schedule.rules.findIndex(x => x.id === r.id);
   if (r.cat === '签售' && r.title === '签售会（随机）') { r.signMode = Math.random() < .5 ? 'on' : 'off'; r.loc = r.signMode === 'on' ? '公司' : pick(SIGN_VENUES); r.host = r.signMode === 'on' ? pick(SIGN_HOSTS) : signHostFor(r.loc); r.title = `${r.host} ${r.signMode === 'on' ? '视频签售' : '签售会'}`; if (!r.note) r.note = `${r.signMode === 'on' ? '视频签售' : '线下签售'} · 主办 ${r.host}`; } /* 随机签售：线上线下、地点、主办方都随机 */
@@ -11619,7 +11643,7 @@ function saveRule() {
     if (r.signMode === 'on') { r.loc = '公司'; r.host = old && old.signMode === 'on' && old.host ? old.host : pick(SIGN_HOSTS); }
     else { if (!r.loc || r.loc === '公司') r.loc = old && old.signMode === 'off' && old.loc && old.loc !== '公司' ? old.loc : pick(SIGN_VENUES); r.host = old && old.loc === r.loc && old.host ? old.host : signHostFor(r.loc); }
     if (!r.note) r.note = `${r.signMode === 'on' ? '视频签售' : '线下签售'} · 主办 ${r.host}`; } /* 签售：线上在公司；线下随机分配场地和主办方 */
-  r.createdAt = i >= 0 ? (S.schedule.rules[i].createdAt || 0) : Date.now(); r.gift = giftMultiVal('r');
+  r.createdAt = i >= 0 ? (S.schedule.rules[i].createdAt || 0) : Date.now(); r.gift = giftOK(r) ? giftMultiVal('r') : '';
   if (isMusicRule(r)) { const v = $('#r-work').value; r.workId = v === '__new' ? mzNew(($('#r-wn').value || '').trim(), genreGet('r-wg')).id : v; } else r.workId = '';
   if ($('#r-cbt-f').style.display !== 'none') { const o = prepOn(), v = $('#r-cbt').value; r.cbTask = o && v ? v : ''; r.cbAlbum = o && v ? o.a.id : ''; }
   if (i >= 0) S.schedule.rules[i] = { ...S.schedule.rules[i], ...r }; else S.schedule.rules.push(r);
@@ -11920,7 +11944,7 @@ function openModal(html) {
   for (const id of ['dm-log', 'mgr-log']) { const el = sh.querySelector('#' + id); if (!el) continue; const k = keep[id]; el.scrollTop = !k || k.bottom ? el.scrollHeight : k.top; }
   sh.scrollTop = keep.sheet != null && sig() === oldSig ? keep.sheet : 0; // 同一个弹窗刷新才保留位置，换成别的弹窗从顶上开始
   for (const id of ['dm-in', 'mgr-in', 'soc-in', 'serim-in', 'serim-phd', 'sr-say']) { const el = sh.querySelector('#' + id), k = keep[id]; if (el && k) { el.value = k.v; if (k.f) { el.focus({ preventScroll: true }); try { el.setSelectionRange(k.s, k.s); } catch (e) { } } } }
-  if (sh.querySelector('#r-rep') && typeof syncRepFields === 'function') try { syncRepFields(); } catch (e) { } // 行程表单：按「重复」显示星期 / 日期
+  if (sh.querySelector('#r-form') && typeof syncRepFields === 'function') try { syncRepFields(); } catch (e) { } // 行程表单：按「重复」显示星期 / 日期
 }
 let BODY_Y = 0;
 function bodyLock(on) { const b = document.body; if (on) { if (b.classList.contains('locked')) return; BODY_Y = window.scrollY || 0; b.style.top = -BODY_Y + 'px'; b.classList.add('locked'); } else { if (!b.classList.contains('locked')) return; b.classList.remove('locked'); b.style.top = ''; window.scrollTo(0, BODY_Y); } }
@@ -12202,6 +12226,10 @@ document.addEventListener('click', async e => {
       toast('🎲 随机到：' + it[1], it[2] ? '📍 ' + it[2] : '记得填时间');
       $('#r-form').scrollIntoView({ behavior: 'smooth', block: 'start' }); setTimeout(() => $('#r-start').focus(), 350); break;
     }
+    case 'qrg': UI.qrG = t.dataset.g; UI.qr = null; qrRoll(); $$('.qr-gb').forEach(b => b.classList.toggle('on', b.dataset.g === UI.qrG)); $('#qr-box').innerHTML = qrBoxHTML(); $('[data-act=qadd]').disabled = false; break;
+    case 'qroll': if (UI.qrG) { qrRoll(); $('#qr-box').innerHTML = qrBoxHTML(); } break;
+    case 'qadd': qrAdd(); break;
+    case 'admmore': UI.admMore = !t.closest('details').open; break;
     case 'rlocq': $('#r-loc').value = t.dataset.l; locQSync(); break;
     case 'preset': {
       $('#r-title').value = t.dataset.t; $('#r-cat').value = t.dataset.c; $('#r-loc').value = t.dataset.l; locQSync(); syncWorkField();
@@ -12476,7 +12504,7 @@ document.addEventListener('change', async e => {
     if (t.id === 'bb-av-file') { if (S.bubble.avatar) idbDel(S.bubble.avatar); S.bubble.avatar = id; }
     else { if (S.bubble.wallImg) idbDel(S.bubble.wallImg); S.bubble.wallImg = id; S.bubble.wall = 'custom'; bbWallpaper(); }
     save(); openModal(bbSettingsHTML());
-  } else if (t.id === 'r-rep') syncRepFields();
+  }
   else if (t.id === 'ch-sel') { UI.chartTrk = t.value; render(); }
   else if (t.dataset && t.dataset.act === 'liveai') { S.prefs.liveAi = t.checked; save(); }
   else if (t.dataset && t.dataset.act === 'lshare') { S.prefs.liveShare = t.checked; save(); render(); }
