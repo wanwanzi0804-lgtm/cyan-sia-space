@@ -999,7 +999,7 @@ function defaultState() {
   };
 }
 /* 版本戳：每次推更新都会变。打开后每隔几分钟去网站上看一眼，有新的就自动换成新的（主屏幕版不会自己刷新） */
-const BUILD = '20261221081143';
+const BUILD = '20261221081424';
 function buildCheck() { if (location.protocol === 'file:' || !window.fetch) return; fetch(location.pathname + '?bc=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => { const m = t.match(/const BUILD = '([0-9]+)'/); if (!m || m[1] === BUILD || +m[1] < +BUILD) return;
     const busy = () => $('#modal').classList.contains('on') || UI.call || UI.vc || (document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName));
     const go = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(S, (k, v) => k.startsWith('_') ? undefined : v)); } catch (e) { } location.replace(location.pathname + '?v=' + m[1]); };
@@ -12514,22 +12514,35 @@ const YT_VCOVER = ['IU - 밤편지', '태연 - 11:11', 'NewJeans - Ditto', "Aria
 const YT_DCOVER = ['aespa - Supernova', 'IVE - HEYA', 'ILLIT - Magnetic', 'LE SSERAFIM - CRAZY', 'NewJeans - Supernatural', 'KISS OF LIFE - Midas Touch', 'TWICE - Strategy', 'BABYMONSTER - DRIP'];
 const YT_VLOG = ['연습실에서 보낸 하루', '쉬는 날 브이로그', '카페 투어 ☕', '헤어샵 따라오기', '혼자 한강 산책', '요즘 빠진 것들', '연습 끝나고 야식 먹방', '방 정리하는 날', '보컬 레슨 브이로그', '스케줄 많은 하루'];
 /* 两次回归之间：每周一条（有时两条），按比例混合 vlog / Shorts / 采访 / 翻唱 */
-function ytWeekItem(wk, k) { const r = srng('ytw' + wk + k), x = r(), nm = S.profile.name || 'Cyan';
-  if (x < .3) return ['wvl', `[${nm} LOG] ${YT_VLOG[Math.floor(r() * YT_VLOG.length)]}`, 'vlog', 'co', 'Weekly Vlog', 'vlog', [.5, 1.2]];
-  if (x < .42) return ['dia', `${nm} Diary 📔`, 'vlog', 'self', 'Diary', 'vlog', [.4, 1]];
-  if (x < .48) { const c = YT_VCOVER[Math.floor(r() * YT_VCOVER.length)]; return ['vcv', `Special Cover | ${c}`, 'vocal', 'live', 'Special Cover', 'cover', [1, 2.5], 0, c]; }
-  if (x < .52) { const c = YT_DCOVER[Math.floor(r() * YT_DCOVER.length)]; return ['dcv', `Dance Cover | ${c}`, 'dance', 'perf', 'Dance Cover', 'cover', [1.5, 3.5], 0, c]; }
-  const S0 = [['sc', '셀카캠 📱 오늘의 나', 'Shorts · Selfie Cam', 'fun'], ['tot', 'This or That 🤔', 'Shorts · This or That', 'tmi'], ['rd', '랜덤 플레이 댄스 🎲', 'Shorts · Random Dance', 'chal'], ['gs', '노래 맞히기 🎵', 'Shorts · Guess The Song', 'fun'], ['tnl', '웃음 참기 챌린지 😂', 'Shorts · Try Not To Laugh', 'fun'], ['rt', '하루 루틴 ☀️', 'Shorts · Daily Routine', 'vlog'], ['fp', '제일 좋아하는 파트 💗', "Shorts · Favorite Part", 'vocal'], ['bs', '최애 수록곡 소개 🎧', 'Shorts · Favorite B-side', 'vocal']][Math.floor(r() * 8)];
-  return [S0[0], S0[1], 'shorts', 'self', S0[2], S0[3], [1.5, 4], 1]; }
+/* 最近火的歌：上线后大约五个月内会有人拍个人 challenge */
+const YT_TREND = [['2025-06-16', 'Hearts2Hearts - STYLE'], ['2025-06-20', 'HUNTR/X - Golden'], ['2025-06-20', 'Saja Boys - Soda Pop'], ['2025-06-20', 'KATSEYE - Gabriela'], ['2025-06-23', 'ALLDAY PROJECT - FAMOUS'], ['2025-06-27', 'aespa - Dirty Work'], ['2025-07-11', 'BLACKPINK - JUMP'], ['2025-08-25', 'IVE - XOXZ'], ['2025-09-05', 'aespa - Rich Man'], ['2025-10-10', 'BABYMONSTER - WE GO UP'], ['2025-10-24', 'LE SSERAFIM - SPAGHETTI'], ['2025-11-24', 'ILLIT - NOT CUTE ANYMORE']];
+/* 两次回归之间：Shorts 为主（热门歌 challenge、手势舞、热点、自己歌的新版 challenge），偶尔一支 vlog 或翻唱 */
+function ytWeekItem(wk, k, used) { const r = srng('ytw' + wk + k), x = r(), nm = S.profile.name || 'Cyan', sh = (key, t, kind, cm, mul) => [key, t, 'shorts', 'pro', kind, cm, mul || [2, 5], 1];
+  if (x < .12) return ['wvl', `[${nm} LOG] ${YT_VLOG[Math.floor(r() * YT_VLOG.length)]}`, 'vlog', 'co', 'Vlog', 'vlog', [.5, 1.2]];
+  if (x < .19) { const c = pick2(r, YT_VCOVER.filter(c => !used.has(c))); if (c) { used.add(c); return ['vcv', `Special Cover | ${c}`, 'vocal', 'live', 'Special Cover', 'cover', [1, 2.5]]; } }
+  else if (x < .23) { const c = pick2(r, YT_DCOVER.filter(c => !used.has(c))); if (c) { used.add(c); return ['dcv', `Dance Cover | ${c}`, 'dance', 'perf', 'Dance Cover', 'cover', [1.5, 3.5]]; } }
+  const y = r(), hot = YT_TREND.filter(([d, s]) => d <= wk && addDays(d, 150) >= wk && !used.has(s));
+  if (y < .5 && hot.length) { const [, s] = hot[Math.floor(r() * hot.length)]; used.add(s); const [g, t] = s.split(' - '); return sh('tr', `${ytTag(t)}Challenge 🎶 (${g})`, 'Shorts · Trend Challenge', 'chal', [2.5, 6]); }
+  /* 没有新的热门歌时：手势舞、热点、自己歌的新版 challenge 轮着来，同一个标题两个多月内不重复 */
+  const own = released().filter(a => a.date <= wk && a.promo !== false).pop(), ot = own ? ytTag(albTitle(own)) + 'Challenge ' : '';
+  const C = [['gst', 'Shorts · Gesture Dance', 'chal', ['손동작 챌린지 🤟', '요즘 유행하는 손가락 춤 ✋', '이 손동작 다들 아시죠?', '손 안무만 따라해봤어요 🫶', '앉아서 하는 손 안무 🪑', '3초 손동작 챌린지 ✨']],
+    ['mem', 'Shorts · Trend', 'fun', ['요즘 유행 밈 따라하기 😆', '이거 유행한다길래…', '틱톡에서 본 거 해봤어요', '매니저님이랑 유행 챌린지 😂', '스태프분들이 시켜서 해봄 🙈', '요즘 다들 이거 하길래 🤭']],
+    ...(own ? [['own', 'Shorts · Dance Challenge', 'chal', ['(연습실 ver.)', '(사복 ver.)', '(무대 의상 ver.)', '(대기실 ver.)', '(0.5배속 ver.)', '(거울 모드)'].map(x => ot + x)]] : [])];
+  for (let i = 0, st = Math.floor(r() * C.length); i < C.length; i++) { const [key, kind, cm, L] = C[(st + i) % C.length], lt = used.last || (used.last = {}), t = L.filter(t => !lt[t] || addDays(lt[t], 70) <= wk); if (t.length) { const x = pick2(r, t); lt[x] = wk; return sh(key, x, kind, cm); } }
+  return ['wvl', `[${nm} LOG] ${YT_VLOG[Math.floor(r() * YT_VLOG.length)]}`, 'vlog', 'co', 'Vlog', 'vlog', [.5, 1.2]]; }
+const pick2 = (r, a) => a[Math.floor(r() * a.length)];
 /* 节日和纪念日 */
 function ytDays(y) { const nm = S.profile.name || 'Cyan', deb = S.profile.debut || '2025-09-01', bd = (S.profile.birth || '2007-08-29').slice(5), age = y - +deb.slice(0, 4), out = [];
   out.push([`${y}-${bd}`, 0, 'bd1', `HAPPY ${nm.toUpperCase()} DAY 🎂`, 'shorts', 'self', 'Shorts · Birthday', 'bday', [2, 5], 1], [`${y}-${bd}`, 18 * 60, 'bd2', `${nm} Birthday Behind 🎂`, 'vlog', 'co', 'Birthday Video', 'bday', [.6, 1.4]]);
   const d100 = addDays(deb, 99); if (d100.startsWith(y + '-')) out.push([d100, 18 * 60, 'd100', `First 100 Days 💐`, 'vlog', 'self', 'First 100 Days', 'docu', [.6, 1.4]]);
   if (age >= 1) out.push([`${y}-${deb.slice(5)}`, 0, 'an1', `${age === 1 ? '1st' : age === 2 ? '2nd' : age === 3 ? '3rd' : age + 'th'} Anniversary Film`, 'special', 'mid', 'Anniversary Film', 'docu', [1, 2]], [`${y}-${deb.slice(5)}`, 18 * 60, 'an2', `Debut Anniversary Special Live`, 'vocal', 'live', 'Anniversary Special', 'live', [.8, 1.8]]);
+  const xa = released().filter(a => a.date <= `${y}-12-20` && a.promo !== false).pop(), xt = xa ? albTitle(xa) : '';
   out.push([`${y}-10-31`, 18 * 60, 'hlw', 'Happy Halloween 🎃', 'shorts', 'self', 'Shorts · Special Day', 'fun', [1.5, 4], 1],
     [`${y}-12-12`, 18 * 60, 'sgb', `${y + 1} Season's Greetings Behind`, 'vlog', 'co', "Season's Greetings Behind", 'behind', [.4, 1]],
     [`${y}-12-24`, 18 * 60, 'xmc', `Christmas Special Cover | ${['Mariah Carey - All I Want for Christmas Is You', 'Wham! - Last Christmas', 'Ariana Grande - Santa Tell Me'][y % 3]}`, 'vocal', 'live', 'Special Cover', 'cover', [1, 2.5]],
     [`${y}-12-25`, 0, 'xms', 'Merry Christmas 🎄', 'shorts', 'self', 'Shorts · Special Day', 'greet', [1.5, 3.5], 1],
+    ...(xt ? [[`${y}-12-22`, 18 * 60, 'xmp', `'${xt}' (Christmas Ver.) Special Clip`, 'special', 'mid', 'Christmas Special', 'perf', [1.2, 2.5]]] : []),
+    [`${y}-12-25`, 20 * 60, 'xml', `Christmas Special Live 🎄 캐롤 메들리`, 'vocal', 'live', 'Christmas Special', 'live', [1, 2.2]],
     [`${y + 1}-01-01`, 0, 'ny', '새해 복 많이 받으세요 🎍', 'shorts', 'self', 'Shorts · Greeting', 'greet', [1.5, 3.5], 1]);
   const lunar = { 2025: ['2025-10-06'], 2026: ['2026-02-17', '2026-09-25'], 2027: ['2027-02-06', '2027-09-15'] }[y] || [];
   for (const d of lunar) out.push([d, 0, 'hol', '명절 인사 🙇‍♀️', 'shorts', 'self', 'Shorts · Greeting', 'greet', [1, 2.5], 1]);
@@ -12541,12 +12554,11 @@ function ytOffList(until) { const deb = S.profile.debut || '2025-09-01', rel = r
   for (let y = +deb.slice(0, 4); y <= +dkey(until).slice(0, 4); y++) for (const [dk, m, key, title, cat, fmt, kind, cm, mul, short] of ytDays(y)) out.push({ id: `yo:${dk}:${key}`, dk, m, title, cat, fmt, kind, cm, mul, short });
   for (let wk = addDays(deb, 21); wk <= dkey(until); wk = addDays(wk, 7)) { if (near(wk) || near(addDays(wk, 6))) continue;
     const r = srng('ytwd' + wk), n = r() < .35 ? 2 : 1;
-    for (let k = 0; k < n; k++) { let [key, title, cat, fmt, kind, cm, mul, short, orig] = ytWeekItem(wk, k);
-      if (orig) { const P = key === 'vcv' ? YT_VCOVER : YT_DCOVER; if (used.has(orig)) orig = P.find(c => !used.has(c)); if (!orig) continue; used.add(orig); title = title.replace(/\| .*$/, '| ' + orig); } /* 翻唱同一首不唱两次 */
+    for (let k = 0; k < n; k++) { const [key, title, cat, fmt, kind, cm, mul, short] = ytWeekItem(wk, k, used), orig = '';
       const dk = addDays(wk, Math.floor(r() * 7)); out.push({ id: `yo:${wk}:${k}:${key}`, dk, m: short ? 18 * 60 + 30 * k : 18 * 60, title, cat, fmt, kind, cm, mul, short, orig }); } }
   return out.filter(x => srTs(x.dk, x.m) <= until); }
 function ytOffTick() { const Y = yt(), now = Date.now(); if (!S.worksV1 || (Y.offAt && now - Y.offAt < 10 * 60e3)) return; Y.offAt = now;
-  if (Y.offSince && !Y.offV2) { Y.offV2 = 1; Y.vids = Y.vids.filter(v => !String(v.id).startsWith('yo:')); Y.off = {}; } else Y.offV2 = 1;
+  if (Y.offSince && Y.offV !== 3) { Y.offV = 3; Y.vids = Y.vids.filter(v => !String(v.id).startsWith('yo:')); Y.off = {}; } else Y.offV = 3;
   const done = Y.off || (Y.off = {}), first = !Y.offSince; if (first) { Y.offSince = now; Y.vids = Y.vids.filter(v => !String(v.id).startsWith('vs')); } const nm = S.profile.name || 'Cyan', f = S.profile.followers || 15000, debT = parseD(S.profile.debut || '2025-09-01').getTime(); let n = 0;
   for (const x of ytOffList(now)) { if (done[x.id]) continue; done[x.id] = 1; const at = srTs(x.dk, x.m), r = srng('yo' + x.id), past = at < Y.offSince;
     const grow = past ? clamp(.45 + .55 * (at - debT) / Math.max(1, now - debT), .35, 1) : 1, base = Math.round(f * 2.5 * (x.mul[0] + (x.mul[1] - x.mul[0]) * r()) * grow);
