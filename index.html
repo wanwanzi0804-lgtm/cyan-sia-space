@@ -2448,10 +2448,6 @@ function mzSettle(k, r, key, s, e, card) {
   if (doneNow) pushNotif({ type: 'system', text: `🎼 ${note.split('：')[0].split('！')[0]}`, sub: '去「音乐 → 作品 → 个人作品库」看看评价，可以修改或提交 STARSHIP 评估' }, true);
 }
 // 每隔一会儿：结算结束了的创作行程 / 回归准备行程，处理投稿结果和著作权费
-// 一次性：10/19 的音乐创作行程补算进作品（之前因为是事后补录被跳过 / 没选作品）
-// 一次性：概率调整后，10/19 的音乐创作重新抽一次事件（已经结算的先撤回）
-// 一次性：10/18（你那边的今天）的音乐创作：算进作品 + 撤回之前的结算 + 重新抽一次事件（一定有）
-// 一次性：今天有创作事件、你还没选就先结算了的，撤回结算，等你选完再算
 /* 11/20 的音乐创作：改成 20:00–00:30，撤回之前那次（时间被删掉的行程挤掉、只算了一点、还倒退了），按正常重新结算 */
 function mzTick() { { const M0 = mz(); if (!M0.lateRedo1) { M0.lateRedo1 = 1; const d0 = addDays(dkey(Date.now()), -1); for (const [kk, v] of Object.entries(M0.log)) if (v && (v.skip === 'late' || v.err) && kk.slice(0, 10) >= d0) delete M0.log[kk]; } if (!M0.errRedo1) { M0.errRedo1 = 1; for (const [kk, v] of Object.entries(M0.log)) if (v && v.err) delete M0.log[kk]; } }
   const M = mz(), now = Date.now(), today = dkey(now), T = tgState();
@@ -4382,9 +4378,6 @@ function mgrChat() {
   return M;
 }
 // t：韩语字符串，或 [韩语, 中文]
-// 一次性：把 10/19 那两条多余叮嘱的经纪人消息改短
-// 一次性：10/19 的通告后来做完了，那天的日报按现在的结果重写（不再写未参加）
-// 一次性：已经发出的日报里，只有练习 / 上课 / 音乐创作的那几天，把「活动经费」那一段删掉（经纪人那天没开车）
 /* 忘了勾的行程改成照常完成后：已经发出的日报（最近两天）按重新结算的结果重写；等那几天的行程都结算完再写 */
 function mgrSay(t, card, silent) {
   const [ko0, zh] = Array.isArray(t) ? t : [t, ''], ko = toKo(ko0), M = mgrChat(); // 经纪人的韩语里不夹中文
@@ -4438,10 +4431,6 @@ function mgrMeSay([ko, zh]) { const M = mgrChat(); M.chat.push({ id: uid(), at: 
 // 把 10/24 拍摄留下的痕迹也清掉：行程提醒、旷工 / 通告通知、提醒和完成标记
 // 一次性：和世琳从今天开始秘密交往（只有 CRAVITY 队友知道）
 function serimLove1() { if (S.serimLove) { const td = dkey(Date.now()); if (S.serimLove.since > td) { S.serimLove.since = td; save(); } return; } S.serimLove = { since: dkey(Date.now()) }; const P = socPX({ ...chFind('CRAVITY', '세림'), key: 'CRAVITY|세림' }); P.amb = Math.max(P.amb || 0, 8); P.th = Math.max(P.th || 0, 8); P.spark = Math.max(P.spark || 0, .8); save(); }
-// 一次性：AI 没回出来时发出去的那句套话（「나 촬영 끝났어! 언제가 좋아?」）删掉，不留痕迹
-// 一次性：上面那个只找了第一条套话（之前也出现过、你回过），这次把你最后一条消息之后的套话都删掉
-// 一次性：今天上午的大学庆典悄悄删掉（行程、经纪人那段对话、通知、结果、粉丝和收入记录都撤回）
-// 一次性：今天还没结束的行程全部悄悄删掉（重复的行程只跳过今天）；相关的消息、通知、结果都清掉
 /* 悄悄删掉某天的这些行程：结果、卡片、收入、经纪人消息、通知都清掉 */
 // 一次性：休息周里被判成旷工的行程撤回（粉丝、罚款、通知都退回）；官方 YouTube 拍摄按已经拍完算
 function mgrMe(k) { const [ko, zh] = pick(ME_SAY[k]), M = mgrChat(); M.chat.push({ id: uid(), at: Date.now(), text: ko, zh, me: true }); M.readPlan = Date.now() + 700; mgrRefresh(); }
@@ -9560,8 +9549,6 @@ async function socDmGen(x) {
 function socDmSend(x) { const L = x.ko.split(/\n+/).map(s => s.trim()).filter(Boolean), Z = (x.zh || '').split(/\n+/).map(s => s.trim()); L.forEach((t, i) => dmPush(x.p, { text: t, zh: L.length === Z.length ? Z[i] : (i === L.length - 1 ? x.zh : ''), ev: x.id })); x.dm = 1; save(); }
 const dmIsMsg = id => { const e = socEv(id); return !!(e && (e.th || (SOC_DM[id] && SOC_DM[id][0]))); };
 // 以前把「加进 Close Friends」「给快拍点赞」这类不是 KKT 消息的交集也塞进了聊天里：清掉（交集记录里还在）
-// 一次性：世琳那段前后矛盾的回复删掉，按新规则、现在的时间重新回你最后发的消息
-// 一次性：删掉世琳那段被重做的旧回复留在「你们之间发生过的事」里的记录，按现在留下的聊天重新记一条
 /* 点「한국어로 / 한」按钮时不让输入框失焦：键盘不会收起 */
 document.addEventListener('mousedown', e => { if (e.target.closest && e.target.closest('.ko-btn')) e.preventDefault(); });
 document.addEventListener('mousedown', e => { if (e.target.closest && e.target.closest('[data-act=bbdraft]')) e.preventDefault(); });
@@ -9597,7 +9584,6 @@ function schedQ15() { const td = dkey(Date.now()), q = m => Math.round(m / 15) *
     const ns = q(s0); let ne = q(e0); if (ne <= ns) ne = ns + 15; r.start = hhmm(ns); r.end = hhmm(Math.min(ne, 24 * 60 - 15)); ch = 1; }
   for (const o of (mgr().offers || [])) { if (!o.start || !o.end) continue; const s0 = toMin(o.start), e0 = toMin(o.end); if (s0 % 15 === 0 && e0 % 15 === 0) continue; const ns = q(s0); let ne = q(e0); if (ne <= ns) ne = ns + 15; o.start = hhmm(ns); o.end = hhmm(ne); ch = 1; }
   if (ch) save(); }
-// 一次性：以前生成的艺人消息很多很生硬（复述、重复确认、翻译腔、句句客气）。按现在的写法把「他」那一方润一遍：
 // 事实、约定、时间顺序、关系都不变，你发的消息一个字不动；明显重复确认、没内容的可以删；改之前的原文留在 m.orig / T.polBak
 let dmPolBusy = 0;
 async function dmPolishMig() {
@@ -9640,8 +9626,6 @@ edits：只列出需要改或删的他的消息。id 用行首编号；drop=true
     T.pol1 = 1; save(); if (UI.dmOpen === p.key) openModal(dmHTML(p.key)); if (UI.tab === 'kkt') render();
   } catch (err) { console.error('dmPolish', err); } finally { dmPolBusy = 0; }
 }
-// 一次性：먕 那段最后一句重复确认删掉；你那句「听姐姐的」先保持未读，她拍完有空了再来回你（约哪天的事她答应过要告诉你，不能忘）
-// 一次性：之前「拖了两次就当成已读不回」的 bug 留下的：好朋友那边你最后发的、问了问题却被已读不回的，补上回复
 // 一次性：먕 约见面那一段（从她发起的那条事件消息开始）连同记忆一起删掉，然后今天补一个她的线上事件
 function socDaily() {
   const SO = social(), today = dkey(Date.now()); if (SO.exDay === today) return; SO.exDay = today;
@@ -11133,10 +11117,6 @@ ${SR_MEM_HINT}`, 6000, { type: 'object', additionalProperties: false, required: 
   srMemOps((j.mem || []).slice(0, 40).map(o => ({ ...o, op: o.op === 'upd' || o.op === 'del' ? o.op : 'add' })), Date.now(), 'sys');
   R.dig = 1; return true;
 }
-// 一次性：10/26 凌晨你发「뭐해...?」之后的聊天（他的回复和你后来发的）全部删掉，让他按新的理解方式重新回；相关的记忆、对话状态、通知一起撤回
-// 一次性：你说「讨厌你」之后他回的那几条（把话推回给你、重复道歉、突兀的称呼）删掉，你的消息都留着，让他一次性重新回
-// 一次性：今天你记的几条按新的方式重新理解一遍（之前 AI 抄回来的时间段清掉，被覆盖的旧内容恢复后重新覆盖）
-// 一次性：之前被套在「记下的那一刻」的几分钟时间段删掉
 // 5:02 那几条（新的回复方式上线前生成的）：悄悄删掉，连同它带出来的约定 / 电话 / 对话状态，让他按新方式重新看、重新回
 // 10 点那几轮重复的主动消息：悄悄去掉重复的问题和多余的「은설아」
 // 重做：她说看了 smrun 物料之后他的回复（还有之后那通电话）都去掉，让他从那里重新回
@@ -11606,7 +11586,6 @@ function giftPay(key, r, codes, late) {
 }
 // 粉丝最近收到的逆应援：几天内会被提起
 function giftLine() { const m = (S.fanMem || []).filter(x => Date.now() - x.at < 4 * 86400e3); if (!m.length) return null; const x = pick(m); return fill(pick(GIFTS[x.k].mem)); }
-// 已经结束的行程：一次性补选
 // 有结果、或者旧版本已结算过的都算去了
 function giftBackfillList() {
   const today = dkey(Date.now()), R = S.schedule.res || {}, P = S.giftPaid || {}, out = [];
