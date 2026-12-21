@@ -119,7 +119,7 @@ body.typing .bb-tick.bb-tick2{display:block}
 #bb-alert{position:fixed;inset:0;z-index:10001;background:rgba(0,0,0,.35);display:grid;place-items:center;padding:24px}
 .bb-alert-box{background:var(--card);border-radius:16px;width:min(320px,100%);text-align:center;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.25)}
 .bb-alert-t{font-weight:700;font-size:16px;padding:22px 18px 6px}
-.bb-alert-x{color:var(--muted);font-size:13px;padding:0 18px 20px}
+.bb-alert-x{color:var(--muted);font-size:13px;padding:0 18px 20px;white-space:pre-line}
 .bb-alert-b{display:flex;border-top:1px solid var(--line)}
 .bb-alert-b button{flex:1;border:0;background:none;padding:14px 0;font-size:16px}
 .bb-alert-b button+button{border-left:1px solid var(--line);font-weight:700;color:var(--accent)}
@@ -999,7 +999,7 @@ function defaultState() {
   };
 }
 /* 版本戳：每次推更新都会变。打开后每隔几分钟去网站上看一眼，有新的就自动换成新的（主屏幕版不会自己刷新） */
-const BUILD = '20261207230343';
+const BUILD = '20261221071018';
 function buildCheck() { if (location.protocol === 'file:' || !window.fetch) return; fetch(location.pathname + '?bc=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => { const m = t.match(/const BUILD = '([0-9]+)'/); if (!m || m[1] === BUILD || +m[1] < +BUILD) return;
     const busy = () => $('#modal').classList.contains('on') || UI.call || UI.vc || (document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName));
     const go = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(S, (k, v) => k.startsWith('_') ? undefined : v)); } catch (e) { } location.replace(location.pathname + '?v=' + m[1]); };
@@ -10191,7 +10191,7 @@ const SR_EVS = [{"id": 1, "g": "公司日常", "w": "co", "n": [], "m": "", "nea
 const CRV_KZ = { 앨런: 'Allen', 정모: '廷谟', 우빈: '宇彬', 원진: '元进', 민희: '敏熙', 형준: '亨俊', 태영: '太煐', 성민: '成民' };
 // CRAVITY 成员各自知不知道：knows 知道 / suspect 有点察觉 / 没有就是不知道
 const KK_TYPE = new Set(['CRAVITY|정모']); /* 除了世琳，这些人的 KKT 也能自己打字 */
-function crvKnow() { const R = SR(); if (!R.know) R.know = { 원진: { st: 'knows' }, 민희: { st: 'knows' }, 성민: { st: 'knows' } }; return R.know; }
+function crvKnow() { const R = SR(); if (!R.know) R.know = { 정모: { st: 'knows' }, 태영: { st: 'knows' } }; return R.know; }
 const crvKnows = n => (crvKnow()[n] || {}).st === 'knows';
 /* 知道她和世琳在交往的队友：不会单独约她，要约也是几个人（世琳有空也一起来） */
 const crvNoSolo = p => !!p && p.g === 'CRAVITY' && p.key !== SR_K && typeof serimLove === 'function' && !!serimLove() && crvKnows(p.n);
@@ -11918,6 +11918,7 @@ function viewMe() {
     <p class="muted" style="margin-top:0">所有数据都保存在你这个浏览器里（换浏览器或清除网站数据会丢失）。</p>
     <div class="switch"><span>导出时一起导出 API Key<span class="muted" style="display:block;font-size:11.5px">导入后不用再填 Key。文件里有 Key，别发给别人</span></span><input type="checkbox" id="pf-expkey" ${S.prefs.expKey ? 'checked' : ''}></div>
     <div class="row wrap" style="margin-top:10px"><button class="btn ghost" data-act="export">导出数据（JSON）</button><button class="btn ghost" data-act="impopen">导入数据</button><span class="sp"></span><button class="btn danger" data-act="reset">重置全部</button></div>
+    <div class="row wrap" style="margin-top:10px"><button class="btn ghost" data-act="halfreset">半重开档</button><span class="muted" style="font-size:12px;flex:1;min-width:160px">先下载备份，再清掉记录；人物、关系、粉丝数、余额都留着</span></div>
   </div>
   `}[UI.meTab || 'stats']()}
   <div class="muted" style="font-size:10.5px;text-align:center;opacity:.5;margin:18px 0 6px">版本 ${(d => `${d.getMonth() + 1}/${d.getDate()} ${hhmm(d.getHours() * 60 + d.getMinutes())}`)(new Date(Date.UTC(+BUILD.slice(0, 4), +BUILD.slice(4, 6) - 1, +BUILD.slice(6, 8), +BUILD.slice(8, 10), +BUILD.slice(10, 12))))}</div>
@@ -12408,18 +12409,66 @@ document.addEventListener('click', async e => {
     case 'sruleadd': { const v = ($('#sr-rule-in') || {}).value; if (!v || !v.trim()) break; srRules().push(v.trim().slice(0, 200)); save(); openModal(serimCardHTML()); toast('加好了', '之后他说话都会遵守'); break; }
     case 'srruledel': bbConfirm('确认', '删掉这条规则？', () => { srRules().splice(+t.dataset.i, 1); save(); openModal(serimCardHTML()); }); break;
     case 'impopen': $('#imp-file-g').click(); break;
-    case 'export': {
-      toast('正在打包存档…', '照片、视频也会一起导出，可能要几秒'); let media = []; try { media = await Promise.all((await idbAll()).filter(([, b]) => b instanceof Blob).map(async ([id, b]) => [id, await blobUrl(b)])); } catch (e) { }
-      const base = JSON.stringify(S, function (k, v) { return k.startsWith('_') || (k === 'key' && this === S.ai && !S.prefs.expKey) ? undefined : v; }), blob = new Blob([base.slice(0, -1) + ',"siaMedia":' + JSON.stringify(media) + '}'], { type: 'application/json' }); /* 存档 + 所有照片视频（IndexedDB 里的）一起导出，换浏览器 / 主屏幕版也不会丢图 */
-      const filename = `sia-space-${dkey(Date.now())}.json`;
-      // 在 claude.ai 链接里打开时走平台的下载确认；直接打开本地文件时用普通下载
-      const dl = window.claude && window.claude.use ? await window.claude.use('downloads').catch(() => null) : null;
-      if (dl) { try { await dl.save({ filename, data: blob }); toast('已导出'); } catch (err) { if (err && err.code !== 'declined') toast('导出失败', err.message || String(err.code)); } break; }
-      const aEl = document.createElement('a'); aEl.href = URL.createObjectURL(blob); aEl.download = filename; aEl.click(); break;
-    }
+    case 'export': exportSave(); break;
+    case 'halfreset': halfResetAsk(); break;
     case 'reset': bbConfirm('确认', '确定重置所有数据？帖子、评论、行程都会清空。', () => { localStorage.removeItem(STORE_KEY); indexedDB.deleteDatabase('cyan-idol-media'); location.reload(); }); break;
   }
 });
+/* 导出存档（连同照片视频）。成功（或至少已经交给浏览器下载）返回 true */
+async function exportSave(tag) {
+  toast('正在打包存档…', '照片、视频也会一起导出，可能要几秒'); let media = []; try { media = await Promise.all((await idbAll()).filter(([, b]) => b instanceof Blob).map(async ([id, b]) => [id, await blobUrl(b)])); } catch (e) { }
+  const base = JSON.stringify(S, function (k, v) { return k.startsWith('_') || (k === 'key' && this === S.ai && !S.prefs.expKey) ? undefined : v; }), blob = new Blob([base.slice(0, -1) + ',"siaMedia":' + JSON.stringify(media) + '}'], { type: 'application/json' }); /* 存档 + 所有照片视频（IndexedDB 里的）一起导出，换浏览器 / 主屏幕版也不会丢图 */
+  const filename = `sia-space-${dkey(Date.now())}${tag ? '-' + tag : ''}.json`;
+  /* 在 claude.ai 链接里打开时走平台的下载确认；直接打开本地文件时用普通下载 */
+  const dl = window.claude && window.claude.use ? await window.claude.use('downloads').catch(() => null) : null;
+  if (dl) { try { await dl.save({ filename, data: blob }); toast('已导出'); return true; } catch (err) { if (err && err.code !== 'declined') toast('导出失败', err.message || String(err.code)); return false; } }
+  const aEl = document.createElement('a'); aEl.href = URL.createObjectURL(blob); aEl.download = filename; document.body.appendChild(aEl); aEl.click(); aEl.remove(); return 'maybe'; /* 普通下载看不到有没有成功 */
+}
+/* 半重开档：先下载完整备份，再清掉记录，留下人物、关系、粉丝数、余额 */
+const LOVE_SINCE = '2026-06-19';
+function halfResetAsk() {
+  bbConfirm('半重开档', '会先下载一份完整备份，备份好了才会开新档。\n\n保留：世琳的人设和恋爱关系（6/19 开始）、所有人的关系、粉丝数、余额、能力值、设置。\n清掉：所有聊天记录和约定、行程、收支记录、帖子、通知、热搜、专辑和视频、经纪人消息。', async () => {
+    const ok = await exportSave('备份'); if (!ok) { toast('备份没有完成', '先不开新档'); return; }
+    const go = () => { halfReset(); save(); toast('新档开好了'); setTimeout(() => location.reload(), 900); };
+    if (ok === 'maybe') setTimeout(() => bbConfirm('备份下载好了吗？', '确认备份文件已经存到手机或电脑里了，再开新档。', go), 1200); else go(); });
+}
+function halfReset() {
+  const O = S, now = Date.now(), td = dkey(now), N = defaultState();
+  const kf = (o, extra) => { const n = {}; for (const [k, v] of Object.entries(o || {})) if (v === null || typeof v !== 'object') n[k] = v; return Object.assign(n, extra || {}); }; /* 只留数字 / 开关这类设置，记录全部不要 */
+  for (const [k, v] of Object.entries(O)) if (v === null || typeof v !== 'object') N[k] = v;
+  for (const k of ['ai', 'prefs', 'skills', 'anniv', 'koc', 'lgc', 'merch']) if (O[k]) N[k] = O[k];
+  N.profile = { ...O.profile, debut: '2025-09-02', fanRules: FAN_RULES, songs: [] };
+  N.sim = { lastTick: now }; N.seeded = true;
+  N.schedule = kf(O.schedule, seedSchedule());
+  { const B = O.bubble || {}; N.bubble = { ...bbDefault(), ...kf(B, { unread: 0, rates: B.rates || {} }) }; }
+  { const W = O.wallet || {}; N.wallet = kf(W, { contract: W.contract, tx: [], recv: [], stmts: [], pend: {}, deals: [], offer: null, day: td }); }
+  N.fan = kf(O.fan, { credited: {}, lastDaily: td, act: [], days: {}, since: now });
+  N.mgr = kf(O.mgr, { offers: [], chat: [], said: {}, memos: [], reask: [], readAt: now, replyAt: 0, unread: 0 });
+  N.tg = kf(O.tg, { start: td, cards: {} });
+  N.hot = kf(O.hot, { next: 0, cur: null, hist: [], fx: [], talk: null, posts: {} });
+  N.yt = kf(O.yt, { plans: [], vids: [] });
+  N.off = { ...(O.off || {}), posts: [] };
+  N.sales = kf(O.sales, { last: now, alb: {}, trk: {}, mer: {} });
+  N.shows = { res: {} };
+  N.music = kf(O.music, { works: [], log: {}, earn: {} });
+  N.chal = kf(O.chal, { list: [], friends: (O.chal || {}).friends || [] });
+  N.disco = []; N.cbLib = []; N.cb = null; N.awardsSt = {}; N.fanMem = []; N.giftPaid = {};
+  /* 人际关系：关系本身留着（亲密度、认识程度、一起经历过的事），约定清掉；KKT 好友还在，聊天记录清空 */
+  const SO = O.social || {}, ppl = {};
+  for (const [k, P] of Object.entries(SO.ppl || {})) ppl[k] = { ...P, todo: [] };
+  const dm = {}; for (const [k, T] of Object.entries(SO.dm || {})) if (T && T.p) dm[k] = kf(T, { p: T.p, msgs: [], pend: [], unread: 0, readTo: now, due: null, fu: null, call: null, quiet: null, rd: null, gen: 0 });
+  /* 世琳：人设、说话的样子、照片、她定的规则都留着；记忆只留关于他这个人、你们相处习惯的那些和很重要的经历 */
+  const R0 = SO.sr || {}, keepMem = m => (['fact', 'pref', 'habit'].includes(m.k) || (m.k === 'event' && (m.imp || 0) >= 4)) && !/开始交往|正式交往|开始秘密交往/.test(m.t || '');
+  const R = kf(R0, { mem: (R0.mem || []).filter(keepMem).map(m => ({ ...m, rep: 0 })), script: R0.script || [], photos: R0.photos || [], ai: R0.ai || { n: 0, next: 0, err: '', kind: '' },
+    know: { 정모: { st: 'knows' }, 태영: { st: 'knows' } }, day: {}, jobs: [], chat: {}, reach: [], seen: {}, urges: [], th: [], evLog: [], evUsed: [], evNow: null, conv: null, vcAsk: null, vcRing: 0, quietUntil: 0, forceAt: 0,
+    mood: { en: 70, val: 0, to: '', why: '', at: now } });
+  N.social = kf(SO, { q: [], hist: [], log: [], rp: SO.rp || {}, ppl, prof: SO.prof || {}, srRules: SO.srRules, dm, snotes: [], sr: R });
+  if (!SO.srRules) delete N.social.srRules;
+  N.serimLove = { ...(O.serimLove || {}), since: LOVE_SINCE };
+  S = N;
+  srMemAdd({ k: 'event', who: 'us', t: '正式开始秘密交往', at: srTs(LOVE_SINCE, 12 * 60), src: 'sys', imp: 5 }, srTs(LOVE_SINCE, 12 * 60));
+  srMemAdd({ k: 'fact', who: 'us', t: `${+LOVE_SINCE.slice(5, 7)}月${+LOVE_SINCE.slice(8)}日开始交往，是秘密恋爱（地下恋）。CRAVITY 里只有廷谟（정모）和太煐（태영）知道，敏熙（민희）完全没察觉；公司、经纪人和外界都不知道`, src: 'sys', imp: 5 }, now);
+}
 /* 导入存档：用挂在 body 上、不会被页面重绘替换掉的文件框（设置页每隔一会儿会重绘，选文件期间原来的输入框被换掉，选完就没反应） */
 /* 之前导出把所有叫 key 的字段都去掉了（本来只想去掉 API Key）：人物 / 聊天的 key 补回来 */
 function keyRepair(st) { let n = 0; const seen = new Set(); const walk = (o, depth) => { if (!o || typeof o !== 'object' || depth > 12 || seen.has(o)) return; seen.add(o);
