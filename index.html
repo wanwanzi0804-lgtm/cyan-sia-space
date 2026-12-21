@@ -988,7 +988,7 @@ function seedSchedule() { return { rules: [], done: {}, reminded: {} }; }
 function defaultState() {
   return {
     v: 3,
-    profile: { name: 'Cyan', nicks: ['安安', '小安', 'cc', '宝宝', '老婆', '老公'], fandom: 'sia', animal: '猫', debut: '2025-09-02', followers: 15320, activeMin: 1000, activeMax: 3000, folBase: 15320, songs: [], bio: '', fanRules: '在这个世界里，粉丝对偶像谈恋爱的态度大约一半一半。接受不了的是事业粉和梦女粉（加起来差不多一半）：事业粉觉得上升期谈恋爱不专业、会拖累发展，会失望、骂公司没管好、要说法；梦女粉会心碎、觉得被背叛，有人说要冷静一阵、取关、脱粉，甚至回踩。能接受的是另一半（妈粉、路人粉、只看作品的、爱嗑糖的），会祝福、起哄嗑糖、帮忙说话。评论区会吵起来。大部分不满是失落和抱怨，少数人说话会比较难听，但不会人身攻击。', avatar: null },
+    profile: { name: 'Cyan', nicks: ['安安', '小安', 'cc', '宝宝', '老婆', '老公'], fandom: 'sia', animal: '猫', debut: '2025-09-01', followers: 15320, activeMin: 1000, activeMax: 3000, folBase: 15320, songs: [], bio: '', fanRules: '在这个世界里，粉丝对偶像谈恋爱的态度大约一半一半。接受不了的是事业粉和梦女粉（加起来差不多一半）：事业粉觉得上升期谈恋爱不专业、会拖累发展，会失望、骂公司没管好、要说法；梦女粉会心碎、觉得被背叛，有人说要冷静一阵、取关、脱粉，甚至回踩。能接受的是另一半（妈粉、路人粉、只看作品的、爱嗑糖的），会祝福、起哄嗑糖、帮忙说话。评论区会吵起来。大部分不满是失落和抱怨，少数人说话会比较难听，但不会人身攻击。', avatar: null },
     ai: { enabled: false, key: '', model: 'claude-opus-5-5', lastError: '', capCny: 10 },
     prefs: { autoTr: false, speed: 1, sysNotif: false, liveMode: 'video', beauty: { preset: 'natural', level: 60 } },
     sim: { lastTick: Date.now() },
@@ -999,7 +999,7 @@ function defaultState() {
   };
 }
 /* 版本戳：每次推更新都会变。打开后每隔几分钟去网站上看一眼，有新的就自动换成新的（主屏幕版不会自己刷新） */
-const BUILD = '20261221071018';
+const BUILD = '20261221075237';
 function buildCheck() { if (location.protocol === 'file:' || !window.fetch) return; fetch(location.pathname + '?bc=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => { const m = t.match(/const BUILD = '([0-9]+)'/); if (!m || m[1] === BUILD || +m[1] < +BUILD) return;
     const busy = () => $('#modal').classList.contains('on') || UI.call || UI.vc || (document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName));
     const go = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(S, (k, v) => k.startsWith('_') ? undefined : v)); } catch (e) { } location.replace(location.pathname + '?v=' + m[1]); };
@@ -4221,7 +4221,7 @@ function ytAll() {
   const SS = salesState(), out = [];
   for (const a of released()) { const mv = SS.mv && SS.mv[a.id]; if (mv && mv.total >= 1) out.push({ id: 'mv:' + a.id, title: `${S.profile.name} - ${albTitle(a)} MV`, kind: '正式 MV', short: false, at: parseD(a.date).getTime(), views: Math.round(mv.total), likes: Math.round(mv.total * (.03 + .02 * srng('mv' + a.id)())), cmts: Math.round(mv.total * .002), alb: a }); }
   for (const x of chal().list) if (x.st === 'done') out.push({ id: 'ch:' + (x.id || x.date + x.p.n), title: `${x.song && x.song[1] ? x.song[1] + ' Challenge' : 'Challenge'} with ${x.p.z || x.p.n}`, kind: 'Challenge', short: true, at: parseD(x.date).getTime(), views: x.views || 0, likes: x.likes || 0, cmts: Math.round((x.views || 0) * .002), ch: x });
-  for (const v of yt().vids) out.push({ id: v.id, title: v.title, kind: YT_CAT[v.cat][0], short: v.short, at: v.pubAt, views: v.views, likes: v.likes, cmts: v.cmts, v });
+  for (const v of yt().vids) out.push({ id: v.id, title: v.title, kind: v.kind || YT_CAT[v.cat][0], short: v.short, at: v.pubAt, views: v.views, likes: v.likes, cmts: v.cmts, v });
   return out.sort((a, b) => b.at - a.at);
 }
 const YT_IC = '<svg viewBox="0 0 28 20" width="26" height="18"><rect width="28" height="20" rx="5" fill="#ff0033"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg>';
@@ -5748,7 +5748,7 @@ function tgState() {
   return T;
 }
 function tgTrivia() {
-  const p = S.profile, deb = p.debut || '2025-09-02', bd = p.birth || '2007-08-29', first = disco().slice().sort((a, b) => (a.date || '9').localeCompare(b.date || '9'))[0];
+  const p = S.profile, deb = p.debut || '2025-09-01', bd = p.birth || '2007-08-29', first = disco().slice().sort((a, b) => (a.date || '9').localeCompare(b.date || '9'))[0];
   const qs = [
     { w: '我的出道日是哪天？', m: deb, opts: pickN([deb, addDays(deb, 14), addDays(deb, -30), addDays(deb, 61)], 4) },
     { w: '我的粉丝名是？', m: p.fandom, opts: pickN([p.fandom, 'Cyanie', 'Meowmate', '小猫团'].filter((x, i, a) => a.indexOf(x) === i), 4) },
@@ -8442,7 +8442,7 @@ function relScore(p) {
 // 经纪人类型：成年人型 / 操心型 / 看破不说破型（固定）
 function mgrType() { const M = mgr(); return M.type || (M.type = pick(['adult', 'care', 'knowing'])); }
 // 职业阶段：刚出道 → 谨慎；1~3 年 → 适度；3 年以上 → 尊重个人选择
-function careerStage() { const m = (Date.now() - parseD(S.profile.debut || '2025-09-02').getTime()) / (30 * 86400e3); return m < 12 ? 'new' : m < 36 ? 'mid' : 'senior'; }
+function careerStage() { const m = (Date.now() - parseD(S.profile.debut || '2025-09-01').getTime()) / (30 * 86400e3); return m < 12 ? 'new' : m < 36 ? 'mid' : 'senior'; }
 function relTick() {
   const M = mgr(), R = M.rel || (M.rel = {}), today = dkey(Date.now()), hr = new Date().getHours();
   if (R._day === today || hr < 11 || hr > 22) return; R._day = today;
@@ -8557,7 +8557,7 @@ function socWins(k) {
 // 每天早上排今天的交集：0~2 个，时间要对得上行程
 function socTick() {
   const SO = social(), now = new Date(), today = dkey(now), nm = now.getHours() * 60 + now.getMinutes();
-  for (const f of [vcLiveFix, crvMeetClashTick, socDaily, dmPendTick, dmCallTick, dmPolishMig, serimNoteTick, annivTick]) { try { f(); } catch (e) { console.error('mig', f.name, e); } } /* 一次性的数据修复：一个出错不会挡住后面的 */
+  for (const f of [worksMig, vcLiveFix, crvMeetClashTick, socDaily, dmPendTick, dmCallTick, dmPolishMig, serimNoteTick, annivTick]) { try { f(); } catch (e) { console.error('mig', f.name, e); } } /* 一次性的数据修复：一个出错不会挡住后面的 */
   if (SO.day !== today && now.getHours() >= 8) { SO.day = today; SO.q = SO.q.filter(x => x.day === today); socSchedule(today, nm); socTodoDue(today); }
   // 🧪 测试模式（到 SOC_BOOST_UNTIL 为止）：手上没有待发生的交集时，每隔 20 分钟左右再排一个，十几分钟内就会出现
   if (Date.now() < SOC_BOOST_UNTIL && nm < 1425 && !SO.q.some(x => x.day === today && !x.done) && (!SO.boostAt || Date.now() - SO.boostAt > 20 * 60e3)) {
@@ -12414,6 +12414,74 @@ document.addEventListener('click', async e => {
     case 'reset': bbConfirm('确认', '确定重置所有数据？帖子、评论、行程都会清空。', () => { localStorage.removeItem(STORE_KEY); indexedDB.deleteDatabase('cyan-idol-media'); location.reload(); }); break;
   }
 });
+/* 新档的作品：出道到现在发过的四张，和每次发行时官方频道会发的视频（预告、练习室、challenge、幕后……），都不带封面 */
+const WORKS = [
+  { name: 'Touch', type: 'single', date: '2025-09-01', mood: 'dance', promo: true, tracks: [{ name: 'Touch', title: true }],
+    intro: '出道单曲。Dance / Pop，带 UK Garage 律动的轻盈电子流行，Y2K、Teen-fresh、Bubblegum、Dreamy。制作人 Blake Slatkin、Cashmere Cat、Omer Fedi、Taka Perry。歌词从星期一到周末，写等一个渐渐不回消息的人，从期待、反复猜到失去耐心、找回自己：可以喜欢你，但不会一直等一个不回应的人。轻松俏皮地讲失望，不是伤感情歌。视觉：Y2K、少女感、复古数码，明亮粉色、浅蓝、糖果色；舞蹈简洁轻松、有辨识度。' },
+  { name: "His Car Isn't Yours", type: 'single', date: '2025-10-13', mood: 'ballad', promo: false, tracks: [{ name: "His Car Isn't Yours", title: true }],
+    intro: '单曲。Alternative / Contemporary R&B、Soul Pop，慢节奏、极简鼓点和电吉他，突出人声。成熟、慵懒、克制又有点苦涩的都市 R&B。分手后试着和新的人约会，对方很好，开车来家门口替她开车门时她才发现：那辆车不是熟悉的那辆，那个人也不是她真正想见的人。不美化旧爱，也不否定新的人，只是在熟悉的瞬间发现自己还在想念。视觉：Vintage、都市夜晚、黑白和低饱和暖色、夜晚车灯。' },
+  { name: 'Delulu Pack', type: 'mini', date: '2026-04-20', mood: 'dance', promo: true, tracks: [{ name: 'Delulu' }, { name: '404', title: true }, { name: 'Kitsch' }, { name: 'UNDERDOGS' }],
+    intro: '迷你专辑，主打《404》。以 Delulu（幻想、白日梦）为概念：把想象力当作重新定义自己的方式，不迎合外界标准、不被定义。Pop / Dance，UK Garage、UK House、Disco Pop、Hip-hop、Bass Pop；Teen-fresh、Playful、Quirky、Cool。视觉：Gen Z、Y2K、超现实、数码故障感，糖果色和撞色。01 Delulu：Disco Pop 开场，自信又有点自恋的幻想。02 404（主打）：UK House / UK Garage 高能量舞曲，把「找不到页面」变成不被系统识别的自由，Rap 和 Vocal 交替，最有力量感和实验性。03 Kitsch：Dance-Pop + Hip-hop + Bassline，媚俗也是我的风格，甜美和酷飒的反差。04 UNDERDOGS：Bass Pop / Pop-Rap，不被看好的人最后掌控舞台，爽快的青春宣言。' },
+  { name: 'IN BLOOM', type: 'mini', date: '2026-10-19', mood: 'dance', promo: true, tracks: [{ name: 'POP OFF POP OFF', title: true }, { name: 'POOKIE' }, { name: 'DEJA VU' }, { name: 'LOVE IN MY HEART' }],
+    intro: 'EP，主打《POP OFF POP OFF》。概念：青春正在盛放（Youth · Freedom · Blooming · Self-expression），不是等某一天成为理想的自己，而是此刻就尽情绽放。Dance / Pop，Synth-pop、Bubblegum、Disco、R&B Pop；明亮、清爽、甜美、自由，有一点复古数码流行和夏日派对感。视觉：夏日青春电影感、花朵、樱花粉 / 天空蓝 / 嫩绿 / 阳光黄 / 奶油白，胶片颗粒、轻微过曝。01 POP OFF POP OFF（主打）：电子 Synth-pop，夏日派对、尽情释放，带 2010 年代电子流行气质。02 POOKIE：Bubblegum Pop，恋爱初期的可爱心动，有 Rap 和集体演唱。03 DEJA VU：复古 Analog Synth 的 Pop Dance，似曾相识的梦幻怀旧。04 LOVE IN MY HEART：明亮的 Pop Dance，勇敢说出喜欢，温暖的结尾。' }
+];
+const YT_SEED_CM = {
+  teaser: ['티저부터 미쳤다', 'THE VISUALS', '预告就这么好看？？', 'counting down the days', '노래 빨리 풀어줘요ㅠ', '분위기 대박'],
+  medley: ['수록곡 다 좋다…', '전곡 타이틀감', 'track 3 is my favorite already', '每首都想听完整版', '앨범 빨리 나와라'],
+  prac: ['안무 진짜 깔끔하다', 'her stamina is insane', '练习室版更能看出功底', '표정까지 완벽', '이거 보고 안무 따는 중'],
+  chal: ['챌린지 따라했어요!!', 'this song is stuck in my head', '好可爱啊啊啊', '손동작 귀여워ㅠ', '숏츠로 입덕했어요'],
+  behind: ['비하인드 너무 좋아', '幕后好有梗', '촬영장 분위기 좋아보여요', 'she is so funny lol', '이런 거 더 올려주세요'],
+  live: ['라이브 실화?', '음색 미쳤다', 'CD를 삼킨 줄', '现场比音源还好听', 'goosebumps'],
+  perf: ['퍼포비디오 퀄리티 뭐야', '这个场景太美了', '수록곡도 활동해줘요', 'the choreo deserves more attention', '무대 장인'],
+  vlog: ['데뷔 축하해요!!', '브이로그 자주 해줘요', 'Vlog 好治愈', 'she is so real lol', '편집자님 센스 최고']
+};
+/* [日期, 几点, 标题, 类别, 形式, 显示类型, 评论, 播放（粉丝数的几倍）, 是不是 Shorts] */
+const YT_SEED = [
+  ['2025-08-18', 0, "'Touch' Debut Trailer", 'special', 'mid', 'Debut Trailer', 'teaser', [.5, 1.1]],
+  ['2025-08-25', 0, "'Touch' MV Teaser", 'special', 'low', 'MV Teaser', 'teaser', [.6, 1.3]],
+  ['2025-09-04', 18, "'Touch' Dance Practice", 'dance', 'fix', 'Dance Practice', 'prac', [.8, 1.8]],
+  ['2025-09-06', 18, '#Touch Challenge', 'shorts', 'pro', 'Challenge', 'chal', [1.2, 3.5], 1],
+  ['2025-09-08', 18, "'Touch' MV Behind", 'vlog', 'co', 'Behind', 'behind', [.25, .6]],
+  ['2025-09-12', 18, '[DEBUT LOG] 데뷔 첫 주', 'vlog', 'co', 'Vlog', 'vlog', [.3, .7]],
+  ['2025-10-10', 0, "'His Car Isn't Yours' MV Teaser", 'special', 'low', 'MV Teaser', 'teaser', [.4, .9]],
+  ['2025-10-15', 18, "'His Car Isn't Yours' Live Clip", 'vocal', 'live', 'Live Clip', 'live', [.5, 1.1]],
+  ['2025-10-20', 18, "'His Car Isn't Yours' Recording Behind", 'vlog', 'co', 'Behind', 'behind', [.2, .5]],
+  ['2025-12-10', 18, '[Cyan LOG] 데뷔 100일', 'vlog', 'self', 'Vlog', 'vlog', [.25, .55]],
+  ['2026-04-06', 0, "'Delulu Pack' Concept Trailer", 'special', 'mid', 'Concept Trailer', 'teaser', [.6, 1.2]],
+  ['2026-04-13', 0, "'Delulu Pack' Highlight Medley", 'special', 'low', 'Highlight Medley', 'medley', [.35, .8]],
+  ['2026-04-16', 0, "'404' MV Teaser 1", 'special', 'low', 'MV Teaser', 'teaser', [.6, 1.3]],
+  ['2026-04-18', 0, "'404' MV Teaser 2", 'special', 'low', 'MV Teaser', 'teaser', [.6, 1.3]],
+  ['2026-04-22', 18, "'404' Dance Practice", 'dance', 'fix', 'Dance Practice', 'prac', [1, 2.2]],
+  ['2026-04-24', 18, '#404Challenge', 'shorts', 'pro', 'Challenge', 'chal', [1.5, 4], 1],
+  ['2026-04-26', 18, "'404' MV Behind", 'vlog', 'co', 'Behind', 'behind', [.3, .7]],
+  ['2026-04-29', 18, "'404' Performance Video", 'special', 'mid', 'Performance Video', 'perf', [.7, 1.6]],
+  ['2026-05-02', 18, "'Delulu Pack' Jacket Behind", 'vlog', 'co', 'Behind', 'behind', [.2, .5]],
+  ['2026-05-06', 18, "'UNDERDOGS' Special Clip", 'special', 'low', 'Special Clip', 'perf', [.4, .9]],
+  ['2026-05-12', 18, "'404' 활동 비하인드", 'vlog', 'co', 'Behind', 'behind', [.25, .6]],
+  ['2026-10-05', 0, "'IN BLOOM' Concept Film", 'special', 'mid', 'Concept Film', 'teaser', [.6, 1.2]],
+  ['2026-10-12', 0, "'IN BLOOM' Highlight Medley", 'special', 'low', 'Highlight Medley', 'medley', [.35, .8]],
+  ['2026-10-15', 0, "'POP OFF POP OFF' MV Teaser 1", 'special', 'low', 'MV Teaser', 'teaser', [.6, 1.3]],
+  ['2026-10-17', 0, "'POP OFF POP OFF' MV Teaser 2", 'special', 'low', 'MV Teaser', 'teaser', [.6, 1.3]],
+  ['2026-10-21', 18, "'POP OFF POP OFF' Dance Practice", 'dance', 'fix', 'Dance Practice', 'prac', [1, 2.2]],
+  ['2026-10-23', 18, '#POPOFFPOPOFF Challenge', 'shorts', 'pro', 'Challenge', 'chal', [1.5, 4], 1],
+  ['2026-10-25', 18, "'POP OFF POP OFF' MV Behind", 'vlog', 'co', 'Behind', 'behind', [.3, .7]],
+  ['2026-10-28', 18, "'IN BLOOM' Jacket Behind", 'vlog', 'co', 'Behind', 'behind', [.2, .5]],
+  ['2026-10-31', 18, "'POP OFF POP OFF' Dance Practice (Halloween Ver.)", 'dance', 'fix', 'Dance Practice', 'prac', [.6, 1.4]],
+  ['2026-11-04', 18, "'DEJA VU' Live Clip", 'vocal', 'live', 'Live Clip', 'live', [.4, .9]],
+  ['2026-11-09', 18, "'POP OFF POP OFF' 활동 비하인드", 'vlog', 'co', 'Behind', 'behind', [.25, .6]]
+];
+function seedWorks() { if (S.worksV1) return; S.worksV1 = 1;
+  S.profile.debut = '2025-09-01'; const nm = S.profile.name || 'Cyan', f = S.profile.followers || 15000, debutT = parseD(S.profile.debut).getTime(), now = Date.now();
+  S.disco = WORKS.filter(w => w.date <= dkey(now)).map(w => ({ id: 'w' + w.date.replace(/-/g, ''), name: w.name, type: w.type, date: w.date, intro: w.intro, mood: w.mood, promo: w.promo, tracks: w.tracks.map(t => ({ name: t.name, title: !!t.title })) }));
+  syncSongs(); const SS = salesState(); delete SS.albV; delete SS.bf;
+  const Y = yt();
+  for (const [dk, h, title, cat, fmt, kind, cm, mul, short] of YT_SEED) { const at = srTs(dk, h * 60); if (at > now) continue;
+    const r = srng('yts' + dk + title), grow = clamp(.45 + .55 * (at - debutT) / Math.max(1, now - debutT), .35, 1), base = Math.round(f * 2.5 * (mul[0] + (mul[1] - mul[0]) * r()) * grow); /* 和 MV 播放量对得上：练习室大概是 MV 的十几分之一 */
+    const v = { id: 'vs' + dk.replace(/-/g, '') + Math.floor(r() * 1e4), plan: null, title: `${nm} ${title}`, cat, fmt, kind, short: !!short, parts: [nm], song: '', orig: '', pubAt: at, cost: 0, base, q: 1, viral: 1, viralAt: 0, views: 0, likes: 0, cmts: 0, fanTot: 0, fanGot: 0, fanDone: 1, cm: pickN(YT_SEED_CM[cm], 3) };
+    Y.vids.push(v); ytGrow(v); }
+  Y.vids.sort((a, b) => b.pubAt - a.pubAt); save(); }
+/* 已经开了新档但还没有作品的：补上（出道日改回 9/1） */
+function worksMig() { if (S.worksV1 || !S.serimLove || S.serimLove.since !== LOVE_SINCE || disco().length) return; seedWorks(); }
 /* 导出存档（连同照片视频）。成功（或至少已经交给浏览器下载）返回 true */
 async function exportSave(tag) {
   toast('正在打包存档…', '照片、视频也会一起导出，可能要几秒'); let media = []; try { media = await Promise.all((await idbAll()).filter(([, b]) => b instanceof Blob).map(async ([id, b]) => [id, await blobUrl(b)])); } catch (e) { }
@@ -12427,7 +12495,7 @@ async function exportSave(tag) {
 /* 半重开档：先下载完整备份，再清掉记录，留下人物、关系、粉丝数、余额 */
 const LOVE_SINCE = '2026-06-19';
 function halfResetAsk() {
-  bbConfirm('半重开档', '会先下载一份完整备份，备份好了才会开新档。\n\n保留：世琳的人设和恋爱关系（6/19 开始）、所有人的关系、粉丝数、余额、能力值、设置。\n清掉：所有聊天记录和约定、行程、收支记录、帖子、通知、热搜、专辑和视频、经纪人消息。', async () => {
+  bbConfirm('半重开档', '会先下载一份完整备份，备份好了才会开新档。\n\n保留：世琳的人设和恋爱关系（6/19 开始）、所有人的关系、粉丝数、余额、能力值、设置。\n清掉：所有聊天记录和约定、行程、收支记录、帖子、通知、热搜、经纪人消息。\n作品换成：Touch、His Car Isn\'t Yours、Delulu Pack、IN BLOOM，YouTube 按这几张重新生成。', async () => {
     const ok = await exportSave('备份'); if (!ok) { toast('备份没有完成', '先不开新档'); return; }
     const go = () => { halfReset(); save(); toast('新档开好了'); setTimeout(() => location.reload(), 900); };
     if (ok === 'maybe') setTimeout(() => bbConfirm('备份下载好了吗？', '确认备份文件已经存到手机或电脑里了，再开新档。', go), 1200); else go(); });
@@ -12437,7 +12505,7 @@ function halfReset() {
   const kf = (o, extra) => { const n = {}; for (const [k, v] of Object.entries(o || {})) if (v === null || typeof v !== 'object') n[k] = v; return Object.assign(n, extra || {}); }; /* 只留数字 / 开关这类设置，记录全部不要 */
   for (const [k, v] of Object.entries(O)) if (v === null || typeof v !== 'object') N[k] = v;
   for (const k of ['ai', 'prefs', 'skills', 'anniv', 'koc', 'lgc', 'merch']) if (O[k]) N[k] = O[k];
-  N.profile = { ...O.profile, debut: '2025-09-02', fanRules: FAN_RULES, songs: [] };
+  N.profile = { ...O.profile, debut: '2025-09-01', fanRules: FAN_RULES, songs: [] }; delete N.profile.debutFix;
   N.sim = { lastTick: now }; N.seeded = true;
   N.schedule = kf(O.schedule, seedSchedule());
   { const B = O.bubble || {}; N.bubble = { ...bbDefault(), ...kf(B, { unread: 0, rates: B.rates || {} }) }; }
@@ -12448,7 +12516,7 @@ function halfReset() {
   N.hot = kf(O.hot, { next: 0, cur: null, hist: [], fx: [], talk: null, posts: {} });
   N.yt = kf(O.yt, { plans: [], vids: [] });
   N.off = { ...(O.off || {}), posts: [] };
-  N.sales = kf(O.sales, { last: now, alb: {}, trk: {}, mer: {} });
+  N.sales = { last: now, alb: {}, trk: {}, mer: {} }; /* 销量按新作品从发行日重新推算 */
   N.shows = { res: {} };
   N.music = kf(O.music, { works: [], log: {}, earn: {} });
   N.chal = kf(O.chal, { list: [], friends: (O.chal || {}).friends || [] });
@@ -12464,8 +12532,9 @@ function halfReset() {
     mood: { en: 70, val: 0, to: '', why: '', at: now } });
   N.social = kf(SO, { q: [], hist: [], log: [], rp: SO.rp || {}, ppl, prof: SO.prof || {}, srRules: SO.srRules, dm, snotes: [], sr: R });
   if (!SO.srRules) delete N.social.srRules;
-  N.serimLove = { ...(O.serimLove || {}), since: LOVE_SINCE };
+  N.serimLove = { ...(O.serimLove || {}), since: LOVE_SINCE }; delete N.worksV1;
   S = N;
+  seedWorks();
   srMemAdd({ k: 'event', who: 'us', t: '正式开始秘密交往', at: srTs(LOVE_SINCE, 12 * 60), src: 'sys', imp: 5 }, srTs(LOVE_SINCE, 12 * 60));
   srMemAdd({ k: 'fact', who: 'us', t: `${+LOVE_SINCE.slice(5, 7)}月${+LOVE_SINCE.slice(8)}日开始交往，是秘密恋爱（地下恋）。CRAVITY 里只有廷谟（정모）和太煐（태영）知道，敏熙（민희）完全没察觉；公司、经纪人和外界都不知道`, src: 'sys', imp: 5 }, now);
 }
