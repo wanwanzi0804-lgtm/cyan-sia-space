@@ -999,7 +999,7 @@ function defaultState() {
   };
 }
 /* 版本戳：每次推更新都会变。打开后每隔几分钟去网站上看一眼，有新的就自动换成新的（主屏幕版不会自己刷新） */
-const BUILD = '20261221081424';
+const BUILD = '20261229043832';
 function buildCheck() { if (location.protocol === 'file:' || !window.fetch) return; fetch(location.pathname + '?bc=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => { const m = t.match(/const BUILD = '([0-9]+)'/); if (!m || m[1] === BUILD || +m[1] < +BUILD) return;
     const busy = () => $('#modal').classList.contains('on') || UI.call || UI.vc || (document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName));
     const go = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(S, (k, v) => k.startsWith('_') ? undefined : v)); } catch (e) { } location.replace(location.pathname + '?v=' + m[1]); };
@@ -12419,7 +12419,7 @@ const WORKS = [
     intro: '出道单曲。Dance / Pop，带 UK Garage 律动的轻盈电子流行，Y2K、Teen-fresh、Bubblegum、Dreamy。制作人 Blake Slatkin、Cashmere Cat、Omer Fedi、Taka Perry。歌词从星期一到周末，写等一个渐渐不回消息的人，从期待、反复猜到失去耐心、找回自己：可以喜欢你，但不会一直等一个不回应的人。轻松俏皮地讲失望，不是伤感情歌。视觉：Y2K、少女感、复古数码，明亮粉色、浅蓝、糖果色；舞蹈简洁轻松、有辨识度。' },
   { name: "His Car Isn't Yours", type: 'single', date: '2025-10-13', mood: 'ballad', promo: false, tracks: [{ name: "His Car Isn't Yours", title: true }],
     intro: '单曲。Alternative / Contemporary R&B、Soul Pop，慢节奏、极简鼓点和电吉他，突出人声。成熟、慵懒、克制又有点苦涩的都市 R&B。分手后试着和新的人约会，对方很好，开车来家门口替她开车门时她才发现：那辆车不是熟悉的那辆，那个人也不是她真正想见的人。不美化旧爱，也不否定新的人，只是在熟悉的瞬间发现自己还在想念。视觉：Vintage、都市夜晚、黑白和低饱和暖色、夜晚车灯。' },
-  { name: 'Delulu Pack', type: 'mini', date: '2026-04-20', mood: 'dance', promo: true, tracks: [{ name: 'Delulu' }, { name: '404', title: true }, { name: 'Kitsch' }, { name: 'UNDERDOGS' }],
+  { name: 'Delulu Pack', type: 'mini', date: '2026-04-20', mood: 'dance', promo: true, bside: 'Delulu', tracks: [{ name: 'Delulu' }, { name: '404', title: true }, { name: 'Kitsch' }, { name: 'UNDERDOGS' }],
     intro: '迷你专辑，主打《404》。以 Delulu（幻想、白日梦）为概念：把想象力当作重新定义自己的方式，不迎合外界标准、不被定义。Pop / Dance，UK Garage、UK House、Disco Pop、Hip-hop、Bass Pop；Teen-fresh、Playful、Quirky、Cool。视觉：Gen Z、Y2K、超现实、数码故障感，糖果色和撞色。01 Delulu：Disco Pop 开场，自信又有点自恋的幻想。02 404（主打）：UK House / UK Garage 高能量舞曲，把「找不到页面」变成不被系统识别的自由，Rap 和 Vocal 交替，最有力量感和实验性。03 Kitsch：Dance-Pop + Hip-hop + Bassline，媚俗也是我的风格，甜美和酷飒的反差。04 UNDERDOGS：Bass Pop / Pop-Rap，不被看好的人最后掌控舞台，爽快的青春宣言。' },
   { name: 'IN BLOOM', type: 'mini', date: '2026-10-19', mood: 'dance', promo: true, tracks: [{ name: 'POP OFF POP OFF', title: true }, { name: 'POOKIE' }, { name: 'DEJA VU' }, { name: 'LOVE IN MY HEART' }],
     intro: 'EP，主打《POP OFF POP OFF》。概念：青春正在盛放（Youth · Freedom · Blooming · Self-expression），不是等某一天成为理想的自己，而是此刻就尽情绽放。Dance / Pop，Synth-pop、Bubblegum、Disco、R&B Pop；明亮、清爽、甜美、自由，有一点复古数码流行和夏日派对感。视觉：夏日青春电影感、花朵、樱花粉 / 天空蓝 / 嫩绿 / 阳光黄 / 奶油白，胶片颗粒、轻微过曝。01 POP OFF POP OFF（主打）：电子 Synth-pop，夏日派对、尽情释放，带 2010 年代电子流行气质。02 POOKIE：Bubblegum Pop，恋爱初期的可爱心动，有 Rap 和集体演唱。03 DEJA VU：复古 Analog Synth 的 Pop Dance，似曾相识的梦幻怀旧。04 LOVE IN MY HEART：明亮的 Pop Dance，勇敢说出喜欢，温暖的结尾。' }
@@ -12450,7 +12450,7 @@ const YT_CM = {
 /* 一条：[相对发行日的天数, 几点, 标识, 标题, 类别, 形式, 显示类型, 评论, 播放（粉丝数的几倍）, Shorts] */
 const ytTag = s => '#' + String(s).replace(/[^0-9A-Za-z가-힣]/g, '');
 function ytRelPlan(a) {
-  const T = albTitle(a), A = a.name, B = a.tracks.map(t => t.name).filter(n => n !== T), tg = ytTag(T), fr = ytFriends('ytf' + a.id), debut = a.date === S.profile.debut, ep = a.type !== 'single';
+  const T = albTitle(a), A = a.name, bs = a.bside || (WORKS.find(w => w.name === a.name) || {}).bside || '', tg = ytTag(T), fr = ytFriends('ytf' + a.id), debut = a.date === S.profile.debut, ep = a.type !== 'single';
   const fw = f => f ? `${f.n}${f.g && f.g !== '好友' ? ` (${f.g})` : ''}` : '';
   if (a.promo === false) return [ /* 没有打歌期的单曲：轻量，重点放在歌和声音上 */
     [-3, 0, 'lyt', `${tg} 가사 티저 ✍️`, 'shorts', 'pro', 'Shorts · Lyric Teaser', 'spoil', [1.5, 3.5], 1],
@@ -12473,7 +12473,7 @@ function ytRelPlan(a) {
     [-4, 0, 'mt1', `'${T}' MV Teaser #1`, 'special', 'low', 'MV Teaser', 'teaser', [1.5, 3]],
     [-2, 0, 'mt2', `'${T}' MV Teaser #2`, 'special', 'low', 'MV Teaser', 'teaser', [1.5, 3]],
     [5, 18 * 60, 'pfv', `'${T}' Performance Video`, 'special', 'mid', 'Performance Video', 'perf', [1.5, 3.5]],
-    ...(B[0] ? [[12, 18 * 60, 'spp', `'${B[0]}' Special Performance`, 'special', 'mid', 'Special Performance', 'perf', [1, 2.5]]] : []),
+    ...(bs ? [[12, 18 * 60, 'spp', `'${bs}' Special Performance`, 'special', 'mid', 'Special Performance', 'perf', [1, 2.5]]] : []),
     /* 练习室 / 舞蹈 */
     [2, 18 * 60, 'prc', `'${T}' Dance Practice`, 'dance', 'fix', 'Dance Practice', 'prac', [2.5, 5]],
     [9, 18 * 60, 'mov', `'${T}' Dance Practice (Moving Ver.)`, 'dance', 'fix', 'Dance Practice', 'prac', [1.2, 2.5]],
@@ -12495,13 +12495,11 @@ function ytRelPlan(a) {
     [12, 18 * 60, 'unr', `미공개 컷 📸 ${ytTag(A)}`, 'shorts', 'pro', 'Shorts · Unreleased Clip', 'behind', [1.5, 3.5], 1],
     /* 幕后 */
     [4, 18 * 60, 'mvb', `'${T}' MV Behind`, 'vlog', 'co', 'MV Behind', 'behind', [.6, 1.3]],
-    [8, 18 * 60, 'jkb', `'${A}' Jacket Behind`, 'vlog', 'co', 'Jacket Behind', 'behind', [.4, 1]],
+    [8, 18 * 60, 'jkb', `'${A}' 앨범 사진 촬영 비하인드`, 'vlog', 'co', '앨범 촬영 비하인드', 'behind', [.4, 1]],
     [11, 18 * 60, 'rcb', `'${T}' Recording Behind`, 'vlog', 'co', 'Recording Behind', 'behind', [.4, 1]],
     [20, 18 * 60, 'prb', `'${T}' 활동 비하인드`, 'vlog', 'co', 'Promotion Behind', 'behind', [.5, 1.2]],
     /* Live / Special Clip：挑适合的歌 */
     [7, 18 * 60, 'otl', `'${T}' One Take Live`, 'vocal', 'live', 'One Take Live', 'live', [.8, 1.8]],
-    ...(B[1] ? [[10, 18 * 60, 'scl', `'${B[1]}' Special Clip`, 'special', 'low', 'Special Clip', 'perf', [.8, 1.8]]] : []),
-    ...(B[2] ? [[14, 18 * 60, 'blv', `'${B[2]}' Live Clip`, 'vocal', 'live', 'Live Clip', 'live', [.6, 1.4]]] : []),
     /* Vlog / 采访 */
     debut ? [7, 18 * 60, 'doc', `[DEBUT DOCUMENTARY] 데뷔까지의 기록`, 'special', 'mid', 'Debut Documentary', 'docu', [1, 2]] : [13, 18 * 60, 'log', `[${S.profile.name || 'Cyan'} LOG] '${A}' 활동 첫 주`, 'vlog', 'co', 'Vlog', 'vlog', [.5, 1.2]],
     ...(debut ? [[10, 18 * 60, 'dwb', `Debut Week Behind`, 'vlog', 'co', 'Debut Week Behind', 'behind', [.6, 1.3]]] : [])
@@ -12510,7 +12508,7 @@ function ytRelPlan(a) {
 }
 /* 和她一起拍 challenge 的：她认识的艺人好友里挑，每次发行固定 */
 function ytFriends(seed) { const L = ((S.chal && S.chal.friends) || []).filter(f => f.n && f.g && f.g !== '好友'), r = srng(seed), out = []; const c = L.slice(); while (c.length && out.length < 2) out.push(c.splice(Math.floor(r() * c.length), 1)[0]); return out; }
-const YT_VCOVER = ['IU - 밤편지', '태연 - 11:11', 'NewJeans - Ditto', "Ariana Grande - we can't be friends", 'SZA - Snooze', 'Olivia Rodrigo - drivers license', '백예린 - Square', 'Sabrina Carpenter - Espresso'];
+const YT_VCOVER = ['IU - 밤편지', '태연 - 11:11', "Ariana Grande - we can't be friends", 'SZA - Snooze', 'Olivia Rodrigo - drivers license', '백예린 - Square', 'Sabrina Carpenter - Espresso'];
 const YT_DCOVER = ['aespa - Supernova', 'IVE - HEYA', 'ILLIT - Magnetic', 'LE SSERAFIM - CRAZY', 'NewJeans - Supernatural', 'KISS OF LIFE - Midas Touch', 'TWICE - Strategy', 'BABYMONSTER - DRIP'];
 const YT_VLOG = ['연습실에서 보낸 하루', '쉬는 날 브이로그', '카페 투어 ☕', '헤어샵 따라오기', '혼자 한강 산책', '요즘 빠진 것들', '연습 끝나고 야식 먹방', '방 정리하는 날', '보컬 레슨 브이로그', '스케줄 많은 하루'];
 /* 两次回归之间：每周一条（有时两条），按比例混合 vlog / Shorts / 采访 / 翻唱 */
@@ -12531,6 +12529,8 @@ function ytWeekItem(wk, k, used) { const r = srng('ytw' + wk + k), x = r(), nm =
   for (let i = 0, st = Math.floor(r() * C.length); i < C.length; i++) { const [key, kind, cm, L] = C[(st + i) % C.length], lt = used.last || (used.last = {}), t = L.filter(t => !lt[t] || addDays(lt[t], 70) <= wk); if (t.length) { const x = pick2(r, t); lt[x] = wk; return sh(key, x, kind, cm); } }
   return ['wvl', `[${nm} LOG] ${YT_VLOG[Math.floor(r() * YT_VLOG.length)]}`, 'vlog', 'co', 'Vlog', 'vlog', [.5, 1.2]]; }
 const pick2 = (r, a) => a[Math.floor(r() * a.length)];
+/* 圣诞节拍的小型 MV（哪年用哪首由她定） */
+const YT_XMAS_SV = { 2026: 'DEJA VU' };
 /* 节日和纪念日 */
 function ytDays(y) { const nm = S.profile.name || 'Cyan', deb = S.profile.debut || '2025-09-01', bd = (S.profile.birth || '2007-08-29').slice(5), age = y - +deb.slice(0, 4), out = [];
   out.push([`${y}-${bd}`, 0, 'bd1', `HAPPY ${nm.toUpperCase()} DAY 🎂`, 'shorts', 'self', 'Shorts · Birthday', 'bday', [2, 5], 1], [`${y}-${bd}`, 18 * 60, 'bd2', `${nm} Birthday Behind 🎂`, 'vlog', 'co', 'Birthday Video', 'bday', [.6, 1.4]]);
@@ -12539,9 +12539,9 @@ function ytDays(y) { const nm = S.profile.name || 'Cyan', deb = S.profile.debut 
   const xa = released().filter(a => a.date <= `${y}-12-20` && a.promo !== false).pop(), xt = xa ? albTitle(xa) : '';
   out.push([`${y}-10-31`, 18 * 60, 'hlw', 'Happy Halloween 🎃', 'shorts', 'self', 'Shorts · Special Day', 'fun', [1.5, 4], 1],
     [`${y}-12-12`, 18 * 60, 'sgb', `${y + 1} Season's Greetings Behind`, 'vlog', 'co', "Season's Greetings Behind", 'behind', [.4, 1]],
-    [`${y}-12-24`, 18 * 60, 'xmc', `Christmas Special Cover | ${['Mariah Carey - All I Want for Christmas Is You', 'Wham! - Last Christmas', 'Ariana Grande - Santa Tell Me'][y % 3]}`, 'vocal', 'live', 'Special Cover', 'cover', [1, 2.5]],
     [`${y}-12-25`, 0, 'xms', 'Merry Christmas 🎄', 'shorts', 'self', 'Shorts · Special Day', 'greet', [1.5, 3.5], 1],
     ...(xt ? [[`${y}-12-22`, 18 * 60, 'xmp', `'${xt}' (Christmas Ver.) Special Clip`, 'special', 'mid', 'Christmas Special', 'perf', [1.2, 2.5]]] : []),
+    ...(YT_XMAS_SV[y] ? [[`${y}-12-24`, 0, 'xsv', `'${YT_XMAS_SV[y]}' Special Video 🎄`, 'special', 'mid', 'Special Video', 'perf', [2, 4]]] : []),
     [`${y}-12-25`, 20 * 60, 'xml', `Christmas Special Live 🎄 캐롤 메들리`, 'vocal', 'live', 'Christmas Special', 'live', [1, 2.2]],
     [`${y + 1}-01-01`, 0, 'ny', '새해 복 많이 받으세요 🎍', 'shorts', 'self', 'Shorts · Greeting', 'greet', [1.5, 3.5], 1]);
   const lunar = { 2025: ['2025-10-06'], 2026: ['2026-02-17', '2026-09-25'], 2027: ['2027-02-06', '2027-09-15'] }[y] || [];
@@ -12558,9 +12558,9 @@ function ytOffList(until) { const deb = S.profile.debut || '2025-09-01', rel = r
       const dk = addDays(wk, Math.floor(r() * 7)); out.push({ id: `yo:${wk}:${k}:${key}`, dk, m: short ? 18 * 60 + 30 * k : 18 * 60, title, cat, fmt, kind, cm, mul, short, orig }); } }
   return out.filter(x => srTs(x.dk, x.m) <= until); }
 function ytOffTick() { const Y = yt(), now = Date.now(); if (!S.worksV1 || (Y.offAt && now - Y.offAt < 10 * 60e3)) return; Y.offAt = now;
-  if (Y.offSince && Y.offV !== 3) { Y.offV = 3; Y.vids = Y.vids.filter(v => !String(v.id).startsWith('yo:')); Y.off = {}; } else Y.offV = 3;
+  if (Y.offSince && Y.offV !== 4) { Y.offV = 4; const D = Y.offDel || (Y.offDel = {}); for (const v of Y.vids) if (/NewJeans - Ditto|Christmas Special Cover/.test(v.title || '')) D[v.id] = 1; Y.vids = Y.vids.filter(v => !String(v.id).startsWith('yo:')); Y.off = {}; } else Y.offV = 4;
   const done = Y.off || (Y.off = {}), first = !Y.offSince; if (first) { Y.offSince = now; Y.vids = Y.vids.filter(v => !String(v.id).startsWith('vs')); } const nm = S.profile.name || 'Cyan', f = S.profile.followers || 15000, debT = parseD(S.profile.debut || '2025-09-01').getTime(); let n = 0;
-  for (const x of ytOffList(now)) { if (done[x.id]) continue; done[x.id] = 1; const at = srTs(x.dk, x.m), r = srng('yo' + x.id), past = at < Y.offSince;
+  for (const x of ytOffList(now)) { if (done[x.id] || (Y.offDel && Y.offDel[x.id])) continue; done[x.id] = 1; const at = srTs(x.dk, x.m), r = srng('yo' + x.id), past = at < Y.offSince;
     const grow = past ? clamp(.45 + .55 * (at - debT) / Math.max(1, now - debT), .35, 1) : 1, base = Math.round(f * 2.5 * (x.mul[0] + (x.mul[1] - x.mul[0]) * r()) * grow);
     const v = { id: x.id, plan: null, title: x.short || x.title.includes(nm) ? x.title : `${nm} ${x.title}`, cat: x.cat, fmt: x.fmt, kind: x.kind, short: !!x.short, parts: [nm], song: '', orig: x.orig || '', pubAt: at, cost: 0, base, q: 1, viral: 1, viralAt: 0, views: 0, likes: 0, cmts: 0, fanTot: past ? 0 : Math.round(base * rand(.002, .005)), fanGot: 0, fanDone: 1, cm: pickN(YT_CM[x.cm] || YT_CM.vlog, 3) };
     Y.vids.push(v); ytGrow(v); n++; }
