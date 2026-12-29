@@ -999,7 +999,7 @@ function defaultState() {
   };
 }
 /* 版本戳：每次推更新都会变。打开后每隔几分钟去网站上看一眼，有新的就自动换成新的（主屏幕版不会自己刷新） */
-const BUILD = '20261229043832';
+const BUILD = '20261229044446';
 function buildCheck() { if (location.protocol === 'file:' || !window.fetch) return; fetch(location.pathname + '?bc=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => { const m = t.match(/const BUILD = '([0-9]+)'/); if (!m || m[1] === BUILD || +m[1] < +BUILD) return;
     const busy = () => $('#modal').classList.contains('on') || UI.call || UI.vc || (document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName));
     const go = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(S, (k, v) => k.startsWith('_') ? undefined : v)); } catch (e) { } location.replace(location.pathname + '?v=' + m[1]); };
@@ -12560,7 +12560,8 @@ function ytOffList(until) { const deb = S.profile.debut || '2025-09-01', rel = r
 function ytOffTick() { const Y = yt(), now = Date.now(); if (!S.worksV1 || (Y.offAt && now - Y.offAt < 10 * 60e3)) return; Y.offAt = now;
   if (Y.offSince && Y.offV !== 4) { Y.offV = 4; const D = Y.offDel || (Y.offDel = {}); for (const v of Y.vids) if (/NewJeans - Ditto|Christmas Special Cover/.test(v.title || '')) D[v.id] = 1; Y.vids = Y.vids.filter(v => !String(v.id).startsWith('yo:')); Y.off = {}; } else Y.offV = 4;
   const done = Y.off || (Y.off = {}), first = !Y.offSince; if (first) { Y.offSince = now; Y.vids = Y.vids.filter(v => !String(v.id).startsWith('vs')); } const nm = S.profile.name || 'Cyan', f = S.profile.followers || 15000, debT = parseD(S.profile.debut || '2025-09-01').getTime(); let n = 0;
-  for (const x of ytOffList(now)) { if (done[x.id] || (Y.offDel && Y.offDel[x.id])) continue; done[x.id] = 1; const at = srTs(x.dk, x.m), r = srng('yo' + x.id), past = at < Y.offSince;
+  if (!Y.offStop) Y.offStop = now; /* 从这天起不再自动发：之后的视频都走企划中心（经纪人提案 → 她同意）的正常流程 */
+  for (const x of ytOffList(Y.offStop)) { if (done[x.id] || (Y.offDel && Y.offDel[x.id])) continue; done[x.id] = 1; const at = srTs(x.dk, x.m), r = srng('yo' + x.id), past = at < Y.offSince;
     const grow = past ? clamp(.45 + .55 * (at - debT) / Math.max(1, now - debT), .35, 1) : 1, base = Math.round(f * 2.5 * (x.mul[0] + (x.mul[1] - x.mul[0]) * r()) * grow);
     const v = { id: x.id, plan: null, title: x.short || x.title.includes(nm) ? x.title : `${nm} ${x.title}`, cat: x.cat, fmt: x.fmt, kind: x.kind, short: !!x.short, parts: [nm], song: '', orig: x.orig || '', pubAt: at, cost: 0, base, q: 1, viral: 1, viralAt: 0, views: 0, likes: 0, cmts: 0, fanTot: past ? 0 : Math.round(base * rand(.002, .005)), fanGot: 0, fanDone: 1, cm: pickN(YT_CM[x.cm] || YT_CM.vlog, 3) };
     Y.vids.push(v); ytGrow(v); n++; }
