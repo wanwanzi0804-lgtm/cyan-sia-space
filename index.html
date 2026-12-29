@@ -237,6 +237,18 @@ i.up,i.dn,i.eq{font-style:normal;font-size:11px;margin-left:4px}i.up{color:#e548
 .sh-cand{color:var(--accent)}
 .cb-warn{margin-top:8px;font-size:12px;color:#b35c00;background:#fff4e5;border-radius:10px;padding:6px 10px}
 .cb-warn.ok{color:var(--accent);background:var(--bg)}
+.cb3-hd{background:var(--bg);border-radius:14px;padding:12px}
+.cb3-bar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}.cb3-bar i{height:6px;border-radius:3px;background:var(--line)}.cb3-bar i.ok{background:var(--accent);opacity:.45}.cb3-bar i.on{background:var(--accent)}
+.cb3-bl{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;font-size:10.5px;color:var(--muted);text-align:center;margin-top:5px}.cb3-bl .on{color:var(--accent);font-weight:700}
+.cb3-t{display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:12px;padding:10px 12px;margin-top:6px}
+.cb3-box{background:var(--bg);border-radius:12px;padding:6px 12px;margin-top:6px}
+.cb3-g{display:flex;align-items:center;gap:10px;padding:6px 0;font-size:12.5px}.cb3-g .n{width:34px;font-weight:700}.cb3-g .mz-bar{flex:1}.cb3-g .muted{width:84px;text-align:right;font-size:11.5px}
+.cb3-n{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}.cb3-n:last-child{border-bottom:0}.cb3-n .d{width:44px;color:var(--accent);font-weight:700}.cb3-n span:last-child{font-size:11.5px}
+.cb3-n .warn,.cb3-r .warn{color:#ff8a5c}.cb3-n .ok{color:var(--accent)}
+.cb3-c{padding:2px 12px}.cb3-r{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.cb3-r:last-child{border-bottom:0}.cb3-r .ic{width:16px;color:var(--muted)}.cb3-r .ic.ok{color:var(--accent)}
+.cb3-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.cb3-day{border:0;border-radius:10px;background:var(--bg);color:var(--text);padding:7px 0;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:1px;font-family:inherit}.cb3-day b{font-size:13px}.cb3-day span{font-size:9.5px;color:var(--muted)}.cb3-day.on{background:var(--accent);color:#06292b}.cb3-day.on span{color:#06292b}
+.cb3-ag{font-size:11.5px;padding:4px 9px;border-radius:99px;background:var(--bg);color:var(--muted)}.cb3-ag.on{background:var(--accent-soft);color:var(--accent);font-weight:700}.cb3-ag.ok{background:var(--accent);color:#06292b;font-weight:700}
+.cb3-d0{background:var(--accent-soft)}
 .mz-head{display:flex;gap:10px;align-items:flex-start}.mz-head>div{flex:1;min-width:0}
 .mz-bar.pp2{display:flex}.mz-bar.pp2 i{border-radius:0}.mz-bar.pp2 i.pl{background:var(--accent);opacity:.3}.mz-bar{height:6px;border-radius:4px;background:var(--bg);overflow:hidden;margin:5px 0 2px}.mz-bar i{display:block;height:100%;background:var(--accent);border-radius:4px}.mz-bar.o i{background:#ff8a3d}
 .mz-w{padding:14px 0;border-top:1px solid var(--line);cursor:pointer}.mz-r{display:flex;align-items:center;gap:10px}.mz-w b{display:block;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mz-w .muted{font-size:12px;margin-top:2px}
@@ -999,7 +1011,7 @@ function defaultState() {
   };
 }
 /* 版本戳：每次推更新都会变。打开后每隔几分钟去网站上看一眼，有新的就自动换成新的（主屏幕版不会自己刷新） */
-const BUILD = '20261229050233';
+const BUILD = '20261229051123';
 function buildCheck() { if (location.protocol === 'file:' || !window.fetch) return; fetch(location.pathname + '?bc=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => { const m = t.match(/const BUILD = '([0-9]+)'/); if (!m || m[1] === BUILD || +m[1] < +BUILD) return;
     const busy = () => $('#modal').classList.contains('on') || UI.call || UI.vc || (document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName));
     const go = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(S, (k, v) => k.startsWith('_') ? undefined : v)); } catch (e) { } location.replace(location.pathname + '?v=' + m[1]); };
@@ -2178,8 +2190,8 @@ function cbPhase() {
   const s = -d, P = cbPlan();
   return s < P.promoEnd ? 'promo' : s < P.followStart ? 'rest' : s < P.followEnd ? 'follow' : 'end';
 }
-/* 预热期长度：单曲短一些（1 周），迷你 / 正规 2 周 */
-function cbTease(a) { a = a || cbAlbum(); return a && a.type === 'single' ? 7 : 14; }
+/* 预热期长度：单曲 10 天，迷你 / 正规 3 周 */
+function cbTease(a) { a = a || cbAlbum(); return a && a.type === 'single' ? 10 : 21; }
 function cbBoost() { return { tease: .08, promo: .25, rest: .05, follow: .12 }[cbPhase()] || 0; }
 function chalDoneFor(song) { if (!song) return false; const has = t => String(t || '').includes(song); return ((S.chal && S.chal.list) || []).some(x => x.st === 'done' && x.song && (has(x.song[0]) || has(x.song[1]))) || ((S.yt && S.yt.vids) || []).some(v => /challenge|챌린지|挑战/i.test(v.title || '') && has(v.title)); }
 /* 一次性：她早就发过《404》挑战了，这条「本人还没跳过」的热搜改成已经拍过的说法 */
@@ -2270,6 +2282,8 @@ function cbHTML() {
   if (!c || c.over || !a) {
     top = `${c && c.over && a ? `<div class="muted" style="margin-bottom:8px">上一次回归：《${esc(a.name)}》${(c.res || []).map(x => `${x.label} ${x.rank === 1 ? '🏆' : '第' + x.rank + '位'}`).join(' · ')}</div>` : ''}
       <button class="btn primary" style="width:100%" data-act="cbnew">＋ 计划一次回归</button>`;
+  } else if (prepOn()) {
+    top = cb3HTML();
   } else {
     const d = cbDay(), s = -d, P = cbPlan();
     const ph = c.tbd ? '企划中' : p === 'plan' ? `还有 ${d} 天` : p === 'tease' ? `预热中 · D-${d}` : p === 'promo' ? `主打打歌 · 第 ${Math.floor(s / 7) + 1} / ${c.weeks} 周` : p === 'rest' ? '休息周' : p === 'follow' ? `后续打歌《${c.follow}》` : '活动期结束';
@@ -2807,14 +2821,7 @@ function prepTick() {
   if (t.prod.done && !t.art.done && today >= cap(addDays(t.prod.at, 2), 0)) { t.art = { done: true, at: today }; pushNotif({ type: 'cb', text: `💿 《${a.name}》美工制作完成`, sub: '官宣、日程表、曲目表的海报都做好了，预热期官方号会用' }, true); }
   if (t.final.done) for (const w of mz().works) if (w.status === 'cbcand') w.status = 'hold'; // 曲目定了，没选上的候选放回曲库
   if (!P.dance && !t.dance.done) { t.dance = { ...t.dance, done: true, at: today, skip: 1 }; }
-  prepAuto(o);
-  // ③ 公开预热物料（只公开已经做好的）
-  const ann = (k, ok, txt, alt) => { if (P.ann[k]) return; P.ann[k] = 1; if (ok) pushNotif({ type: 'cb', text: txt[0], sub: txt[1] }, true); else if (alt) pushNotif({ type: 'cb', text: alt[0], sub: alt[1] }, true); };
-  const TZ = cbTease(a);
-  if (d <= TZ && d > 0) ann('d14', true, [`💿 ${ALB_TYPE[a.type] || ''}《${a.name}》回归官宣`, `${c.date} 发行 · 公开预热开始`]);
-  if (d <= TZ - 2 && d > 0) ann('photo', t.photo.done, [`💿 《${a.name}》概念照公开`, '粉丝都在讨论这次的造型'], [`💿 《${a.name}》放出了 Logo 预告`, '概念照还没拍完，先公开了 Logo']);
-  if (d <= TZ - 4 && d > 0) ann('track', t.final.done, [`💿 《${a.name}》曲目表公开`, `主打《${albTitle(a)}》`]);
-  if (d <= 4 && d > 0) ann('hl', t.prod.done, [`💿 《${a.name}》Highlight Medley 公开`, '每首歌都放了一小段']);
+  // 准备行程由你自己在准备清单里排
   // ④ 发行前检查：关键事项没完成就延期（D-3）
   if (d <= 3 && d >= 0 && !P.ann['chk' + c.date]) {
     P.ann['chk' + c.date] = 1; if (t.final.done && t.rec.done) for (const k of ['prod', 'art']) if (!t[k].done) t[k] = { done: true, at: today }; const miss = PREP_KEY.filter(k => !t[k].done);
@@ -2937,12 +2944,9 @@ function meetDone() {
 }
 // 会议时间到了：弹出来；错过了也可以从回归页进去
 function meetTick(o) {
-  const { a, P, t } = o, M = meetState(o); if (t.concept.done || M.st === 'done') return;
+  const { a, t } = o, M = mt3(o); if (t.concept.done || M.step >= 4) return;
   const dk = dkey(Date.now()), nm = new Date().getHours() * 60 + new Date().getMinutes(), r = rulesFor(dk).find(x => x.cbTask === 'meet' && x.cbAlbum === a.id);
-  if (r && nm >= toMin(r.start) && !M.called) { M.called = dk; mgrSay(['회의실로 와요~ 기획팀 다 모였어요', '来会议室吧~ 企划组都到了']); if (!UI.socPop && !UI.chPop && !$('#modal').classList.contains('on') && !UI.call) { UI.meet = 1; openModal(meetHTML()); meetStart(o); } }
-  if (!t.concept.done && dk >= addDays(P.conceptAt, 4) && !M.sum) { // 一直没开成：公司先按提案定一个
-    const base = M.props[0] || CONCEPT_PRESET[0]; M.sum = base; M.st = 'done'; P.concept = base; t.concept = { done: true, at: dk };
-    pushNotif({ type: 'cb', text: `💿 《${a.name}》概念先按企划组的方案定了：${base.name}`, sub: '企划会议一直没开成' }, true); }
+  if (r && nm >= toMin(r.start) && M.called !== dk) { M.called = dk; mgrSay(['회의실로 와요~ 기획팀 다 모였어요', '来会议室吧~ 企划组都到了']); save(); }
 }
 
 /* ---------- ③ 选曲：公司推荐 → 你定 → 公司确认 ---------- */
@@ -3037,15 +3041,18 @@ function albLabel(a) {
   const same = disco().filter(x => x.type === a.type && x.date && x.date <= a.date && x.id !== a.id).length + 1, ord = n => n + (n % 10 === 1 && n % 100 !== 11 ? 'st' : n % 10 === 2 && n % 100 !== 12 ? 'nd' : n % 10 === 3 && n % 100 !== 13 ? 'rd' : 'th');
   return a.type === 'single' ? `Digital Single [${a.name}]` : a.type === 'full' ? `The ${ord(same)} Album [${a.name}]` : `${ord(same)} Mini Album [${a.name}]`;
 }
-const offPlan = a => a && a.type === 'single' ? OFF_PLAN_1 : OFF_PLAN;
-const OFF_PLAN_1 = [[-7, 'soon', 'Coming Soon'], [-6, 'sched', 'SCHEDULER'], [-5, 'cp1', 'Concept Photo #1'], [-4, 'trk', 'TRACKLIST'], [-3, 'cp2', 'Concept Photo #2'], [-2, 'hl', 'HIGHLIGHT MEDLEY'], [-1, 'mvt', 'M/V TEASER'], [0, 'out', 'OUT NOW']];
-const OFF_PLAN = [[-14, 'soon', 'Coming Soon'], [-13, 'sched', 'SCHEDULER'], [-12, 'cp1', 'Concept Photo #1'], [-10, 'trk', 'TRACKLIST'], [-8, 'cp2', 'Concept Photo #2'], [-4, 'hl', 'HIGHLIGHT MEDLEY'], [-2, 'mvt', 'M/V TEASER'], [0, 'out', 'OUT NOW']];
+/* 官方号预热计划：概念照几版由她定，每版一天；预告只有一支 */
+function offPlan(a) { const one = a && a.type === 'single', n = a ? cpVers(a).length || (one ? 1 : 2) : 2, L = [[one ? -10 : -21, 'soon', 'Coming Soon'], [one ? -9 : -14, 'sched', 'SCHEDULER']];
+  for (let i = 0; i < n; i++) L.push([(one ? -8 : -13) + i, 'cp' + (i + 1), 'CONCEPT PHOTO']);
+  L.push([one ? -5 : -10, 'trl', one ? 'TRAILER' : 'COMEBACK TRAILER']); if (!one) L.push([-7, 'trk', 'TRACKLIST'], [-5, 'hl', 'HIGHLIGHT MEDLEY']);
+  L.push([-3, 'mvt', 'M/V TEASER'], [0, 'out', 'OUT NOW']); return L.sort((x, y) => x[0] - y[0]); }
 const OFF_CM = {
   soon: [['sia_0829', '드디어!!! 기다렸어 언니ㅠㅠ'], ['雪落的时候', '终于等到了！！！'], ['cyan_daily', '컴백 축하해요 🎉'], ['blue_sia', 'COMEBACK IS REAL'], ['今天也想你', '这个色调已经爱上了']],
   sched: [['cyan_daily', '스케줄러 떴다 다들 일정 체크!!'], ['sia_tw', '每天都有东西看 好幸福'], ['moon_cy', '달력에 다 적어놨어요'], ['今天也想你', 'MV预告那天我要请假']],
   cp: [['snowy_cyan', '이 분위기 뭐야… 미쳤다'], ['雪落的时候', '这个概念我先哭为敬😭'], ['cy_bias', 'visual queen'], ['sia_0829', '사진 하나하나 다 예술이야'], ['今天也想你', '这套造型请多来几张'], ['moon_cy', '배경화면 바꾸러 갑니다']],
   trk: [['bluehour_c', '타이틀 제목부터 감성'], ['sia_tw', '{n}首都想马上听到！'], ['cyan_daily', '수록곡 제목 다 좋아'], ['今天也想你', '主打名字好有画面感']],
   hl: [['snowy_cyan', '수록곡 다 좋은데 어떡해'], ['雪落的时候', '第三首副歌直接上头'], ['sia_0829', '앨범 전곡 타이틀감'], ['cy_bias', 'the vocals!!!']],
+  trl: [['cyan_daily', '스케일 뭐야 벌써 설렌다'], ['雪落的时候', 'Trailer 就这么好看？？'], ['moon_cy', '세계관 미쳤다'], ['今天也想你', '已经开始期待了']],
   mvt: [['cyan_daily', '뮤비 스케일 무슨 일이야'], ['sia_tw', '预告就这么好看正片怎么办'], ['moon_cy', '이틀 남았다 🥹'], ['今天也想你', '已经循环二十遍了']],
   out: [['sia_0829', '컴백 축하해!!! 스밍 달린다'], ['雪落的时候', '打榜打榜！'], ['cyan_daily', '타이틀 미쳤어요 진짜'], ['blue_sia', 'MV is a masterpiece'], ['今天也想你', '整张专辑都好好听']]
 };
@@ -3058,13 +3065,15 @@ function offTick(o) {
   const { c, a, P } = o; if (c.tbd || !c.date) return; const O = offState(), now = Date.now(), rel = parseD(c.date).getTime(), ph = a.cphotos || [], half = Math.ceil(ph.length / 2), lab = albLabel(a), when = `${c.date.replace(/-/g, '.')} 6PM (KST)`;
   const NM = String(S.profile.name || 'Cyan').toUpperCase(), sq = x => String(x || '').replace(/[\s'’.,!?&()\[\]-]+/g, ''), tags = `#${NM} #시안 #${sq(a.name)}`, TT = albTitle(a); /* 官方号文案：按 K-pop 官方号的常见写法 */
   for (const [d, k, title] of offPlan(a)) {
-    const at = rel + d * 86400e3 + (k === 'out' ? 18 * 3600e3 : 0); if (now < at || now > at + 6 * 86400e3) continue;
+    const at0 = rel + d * 86400e3 + (k === 'out' ? 18 * 3600e3 : 0); if (now < at0) continue;
     const id = a.id + ':' + k; if (O.posts.some(x => x.id === id)) continue;
-    let media = [], poster = null;
-    if (k === 'cp1') media = ph.slice(0, half); else if (k === 'cp2') media = ph.slice(half);
-    if ((k === 'cp1' || k === 'cp2') && !media.length) poster = 'logo'; else if (['soon', 'sched', 'trk', 'hl', 'mvt', 'out'].includes(k)) poster = k;
-    const mat0 = (a.offMat || {})[k] || {}, mat = { media: mat0.media }; if (mat.media) { media = [mat.media]; poster = null; } /* 官宣 / 日程表 / 曲目表是公司美工做的；文案都由公司写 */
-    if (k === 'trk' && !o.t.final.done) continue; // 曲目还没定：先不发曲目表
+    let media = cb3Media(a, k), poster = null; if (k === 'trk' && !o.t.final.done) media = [];
+    const nm0 = cb3Name(a, k);
+    if (!media.length && k !== 'out') { if (now > rel + 18 * 3600e3) { if (!P.ann['miss' + k]) { P.ann['miss' + k] = 1; pushNotif({ type: 'cb', text: `💿 ${nm0}没赶上`, sub: '一直没传，这一项就不发了' }, false); } }
+      else if (!P.ann['wait' + k]) { P.ann['wait' + k] = 1; pushNotif({ type: 'cb', text: `💿 ${nm0}延期了`, sub: '封面还没传，传好之后官方号马上补发' }, true); mgrSay([`${nm0} 아직 안 올라왔어요! 올려주면 바로 공개할게요`, `${nm0}还没传哦，传好了马上发`]); } continue; }
+    if (k !== 'out' && now > rel + 18 * 3600e3) continue; /* 发行之后不再补发预热物料 */
+    if (k === 'out' && !media.length) poster = 'out';
+    const at = now - at0 > 3600e3 ? now : at0, late = at !== at0;
     const tg = tags + (['trk', 'hl', 'mvt', 'out'].includes(k) && TT ? ` #${sq(TT)}` : '') + (k === 'out' && TT ? ` #${NM}_${sq(TT)}` : '');
     const head = k === 'mvt' ? `${NM} '${TT}' M/V TEASER` : k === 'out' ? `${NM} ${lab}\n'${TT}' M/V` : `${NM} ${lab}${k === 'soon' ? '' : '\n' + title.toUpperCase()}`;
     const txt = `${head}\n\n${k === 'out' ? `🎧 https://${NM}.lnk.to/${sq(a.name)}` : when}\n\n${tg}`;
@@ -3073,6 +3082,7 @@ function offTick(o) {
     O.posts.push({ id, alb: a.id, k, at, txt, media, poster, base, cc: Math.round(base * rand(.04, .08)), cm: pickN(pool, Math.min(3, pool.length)).map(([u, x]) => [u, x.replace('{n}', a.tracks.length)]) }); offAiCm(O.posts[O.posts.length - 1]);
     if (k === 'soon') mgrSay(['오늘부터 티저 들어가요! 공식 계정에서 일정대로 올라갈 거예요', '今天开始预热！官方号会按日程发预告']);
     if (k === 'cp1') mgrSay(['콘셉트 포토 반응 좋아요ㅎㅎ', '概念照反应很好哈哈']);
+    if (late) pushNotif({ type: 'cb', text: `💿 ${nm0}补发了`, sub: '官方号刚发出去' }, false);
     addFans(Math.round(f * rand(.002, .005)), '回归预热');
   }
 }
@@ -3089,6 +3099,160 @@ function offCard(x) {
 }
 // 回归流程每次 tick：会议 / 选曲 / 官方号
 function cbFlowTick() { const o = prepOn(); if (!o) return; meetTick(o); pickTick(o); offTick(o); }
+
+/* =========================================================
+   💿 回归企划（第三版界面）
+   总览：阶段条 + 今天要做的 + 四组准备进度 + 接下来
+   准备清单：企划 / 制作 / 练习 / 拍摄 + 要上传的封面
+   排日程：点一下选日期和时间，内容地点自动带上（公司不再替你排）
+   上传：物料只传封面图，到日子官方号发；没传就延期，发行后还没传就不发了
+   ========================================================= */
+const CB3_LBL = { soon: '官宣海报', sched: '日程表海报', trk: '曲目表', trl: 'Comeback Trailer', hl: 'Highlight Medley', mvt: 'MV Teaser', out: 'MV 封面' };
+const CB3_JOB = { rec: ['正式录音', '公司 录音室', '练习', '录主打和收录曲', ['14:00', '19:00']], dance: ['舞蹈学习及排练', '公司 练习室', '练习', '主打编舞和走位', ['15:00', '19:00']], photo: ['概念照拍摄', '摄影棚', '物料', '按会议定的视觉拍', ['10:00', '16:00']], mv: ['MV 拍摄', '外景 / 摄影棚', '物料', '主打 MV', ['08:00', '18:00']], promo: ['宣传物料拍摄', '公司 / 摄影棚', '物料', '练习室、幕后、Shorts 素材', ['14:00', '17:00']] };
+/* 概念照版本：名字由她自己定；旧存档的概念照按前后一半分成两版 */
+function cpVers(a) { if (!a.cpv) { const ph = a.cphotos || [], h = Math.ceil(ph.length / 2); a.cpv = ph.length ? [{ id: 'v1', name: '#1', imgs: ph.slice(0, h) }, { id: 'v2', name: '#2', imgs: ph.slice(h) }].filter(v => v.imgs.length) : []; } return a.cpv; }
+const md2 = d => `${+d.slice(5, 7)}/${+d.slice(8)}`;
+/* 每项准备的截止日：要赶在用到它的那条物料公开之前 */
+function cb3DL(o, k) { const { c, a } = o; if (!c.date) return null; const one = a.type === 'single';
+  return { rec: prepDL(o), dance: addDays(c.date, -3), photo: addDays(c.date, one ? -10 : -15), mv: addDays(c.date, one ? -7 : -12), promo: addDays(c.date, -7) }[k] || null; }
+function cb3Left(o, k) { const T0 = o.t[k]; return T0 && T0.need ? Math.max(0, T0.need - T0.prog - prepPlanned(o, k)) : 0; }
+function cb3Media(a, k) { if (k.startsWith('cp')) { const v = cpVers(a)[+k.slice(2) - 1]; return v ? v.imgs : []; } const m = (a.offMat || {})[k]; return m && m.media ? [m.media] : []; }
+function cb3UpOpen(o, k) { const { a, t } = o, now = Date.now(), nm = new Date().getHours() * 60 + new Date().getMinutes(), on = tk => rulesFor(dkey(now)).some(r => r.cbTask === tk && r.cbAlbum === a.id && toMin(r.start) <= nm);
+  if (k.startsWith('cp')) return t.photo.prog > 0 || t.photo.done || on('photo') ? '' : '概念照拍了之后才能传';
+  if (['trl', 'mvt', 'out'].includes(k)) return t.mv.prog > 0 || t.mv.done || on('mv') ? '' : 'MV 开拍之后才能传';
+  if (k === 'trk') return t.final.done ? '' : '曲目定了之后才能传';
+  if (k === 'hl') return t.rec.done ? '' : '录音完成之后才能传';
+  return t.concept.done ? '' : '概念定了之后才能传'; }
+function cb3Phase(o) { const d = cbDay(), p = cbPhase(); return d > cbTease(o.a) ? 0 : d > 0 ? 1 : d === 0 ? 2 : p === 'promo' ? 3 : p === 'rest' || p === 'follow' ? 4 : 5; }
+/* 今天要做的事 */
+function cb3Todo(o) { const { c, a, P, t } = o, L = [], d = cbDay(), today = dkey(Date.now()), M = P.meet3 || {};
+  const B = (act, txt, k, main) => `<button class="btn ${main ? 'primary' : 'ghost'} sm" data-act="${act}"${k ? ` data-k="${k}"` : ''}>${txt}</button>`;
+  if (!t.concept.done) L.push(['企划会议 · 定概念', M.step ? `开到第 ${M.step + 1} 项了` : 'A&R、视觉总监、经纪人在会议室等你', B('meetopen', M.step ? '继续开会' : '进入会议', '', 1)]);
+  if (t.concept.done && !t.final.done) { if (P.rec && !P.mySel) L.push([`公司推荐了 ${P.rec.list.length} 首 demo`, '选好收录曲和主打告诉经纪人', B('pickopen', '去选', '', 1)]);
+    else if (P.mySel && !P.mySel.ok) L.push(['等公司确认曲目', '已经发给制作组了', '']);
+    else if (!libPool(a.id).length) L.push(['公司曲库还没有 demo', '先往曲库里放几首，公司才能推荐', B('cblib', '去添加')]); }
+  for (const k of ['rec', 'dance', 'photo', 'mv', 'promo']) { const T0 = t[k]; if (!T0 || T0.done || T0.skip || !prepReady(o, k)) continue; const left = cb3Left(o, k); if (left < .5) continue; const dl = cb3DL(o, k);
+    L.push([`${CB3_JOB[k][0]}还没排够${dl ? ` · 截止 ${md2(dl)}` : ''}`, `还差 ${Math.ceil(left)} 小时`, B('cb3s', '排日程', k), dl && dl <= addDays(today, 5)]); }
+  if (!c.tbd && d > 0) for (const [dd, k] of offPlan(a)) { const day = addDays(c.date, dd); if (day < today || day > addDays(today, 6) || cb3Media(a, k).length || k === 'out') continue; const lk = cb3UpOpen(o, k);
+    L.push([`${cb3Name(a, k)}还没传`, `${day === today ? '今天' : md2(day)} 要发${lk ? ' · ' + lk : ''}`, lk ? '' : B('cb3up', '上传', k), 1]); }
+  return L.sort((x, y) => (y[3] ? 1 : 0) - (x[3] ? 1 : 0)); }
+function cb3Name(a, k) { if (k.startsWith('cp')) { const v = cpVers(a)[+k.slice(2) - 1]; return `概念照${v ? ' ' + v.name : ' #' + k.slice(2)}`; } return CB3_LBL[k] || k; }
+function cb3HTML() {
+  const o = prepOn(), { c, a, P, t } = o, d = cbDay(), ph = cb3Phase(o), today = dkey(Date.now());
+  const segs = ['准备', '预热', '发行', '打歌', '后续', '结束'];
+  const bar = `<div class="cb3-bar">${segs.map((_, i) => `<i class="${i < ph ? 'ok' : i === ph ? 'on' : ''}"></i>`).join('')}</div><div class="cb3-bl">${segs.map((s, i) => `<span class="${i === ph ? 'on' : ''}">${s}${i === ph ? ' ●' : ''}</span>`).join('')}</div>`;
+  const when = c.tbd ? '日期待定' : `${md2(c.date)} 18:00 回归 · ${d > 0 ? `还有 <b>${d}</b> 天` : d === 0 ? '<b>今天</b>' : `第 ${-d} 天`} · 打歌 ${c.weeks} 周`;
+  const todo = cb3Todo(o).slice(0, 4);
+  const grp = (nm, cur, tot, txt) => `<div class="cb3-g"><span class="n">${nm}</span><div class="mz-bar"><i style="width:${tot ? Math.round(cur / tot * 100) : 0}%"></i></div><span class="muted">${txt}</span></div>`;
+  const hrs = ks => ks.filter(k => t[k] && !t[k].skip).reduce((s, k) => [s[0] + (t[k].done ? t[k].need : t[k].prog), s[1] + t[k].need], [0, 0]);
+  const [rp, rn] = hrs(['rec', 'dance']), [sp, sn] = hrs(['photo', 'mv', 'promo']), up = offPlan(a).filter(([, k]) => k !== 'out'), upd = up.filter(([, k]) => cb3Media(a, k).length).length;
+  const next = c.tbd ? [] : offPlan(a).map(([dd, k]) => [addDays(c.date, dd), k]).filter(([day]) => day >= today).slice(0, 3);
+  return `<div class="cb3-hd"><div class="row" style="gap:8px"><span class="chip" style="background:var(--accent)">${ALB_TYPE[a.type] || ''}</span><b style="font-size:16px;flex:1;min-width:0">《${esc(a.name)}》</b><button class="link" data-act="albedit" data-id="${a.id}" style="font-size:12px">编辑</button></div>
+      <div class="muted" style="font-size:12.5px;margin:6px 0 10px">${when}${P.delays ? ` · 延期 ${P.delays} 次` : ''}</div>${bar}</div>
+    ${P.concept ? `<div class="muted" style="font-size:12px;margin:8px 2px 0">概念：<b style="color:var(--text)">${esc(P.concept.name)}</b></div>` : ''}
+    <div class="sec-title" style="margin-top:12px">今天要做的</div>
+    ${todo.length ? todo.map(([h, s, b]) => `<div class="cb3-t"><div style="flex:1;min-width:0"><b>${esc(h)}</b><div class="muted" style="font-size:12px">${esc(s)}</div></div>${b}</div>`).join('') : `<div class="cb3-t muted" style="font-size:12.5px">今天没有要你动手的事</div>`}
+    <div class="sec-title" style="margin-top:12px">准备进度 <button class="link" data-act="cb3prep" style="float:right;font-size:12px">准备清单 ›</button></div>
+    <div class="cb3-box" data-act="cb3prep">${grp('企划', +t.concept.done + +t.final.done, 2, t.final.done ? '完成' : t.concept.done ? '等选歌' : '等开会')}${grp('制作', +t.prod.done + +t.art.done, 2, t.art.done ? '完成' : t.final.done ? '公司在做' : '等选歌')}${grp('练习', rp, rn, `${Math.round(rp)} / ${rn} 小时`)}${grp('拍摄', sp, sn, `${Math.round(sp)} / ${sn} 小时`)}${grp('上传', upd, up.length, `${upd} / ${up.length}`)}</div>
+    <div class="sec-title" style="margin-top:12px">接下来 <button class="link" data-act="cb3tl" style="float:right;font-size:12px">时间表 ›</button></div>
+    <div class="cb3-box">${next.length ? next.map(([day, k]) => { const has = cb3Media(a, k).length; return `<div class="cb3-n"><span class="d">D-${Math.round((parseD(c.date) - parseD(day)) / 864e5)}</span><span style="flex:1">${esc(cb3Name(a, k))}公开</span><span class="${has || k === 'out' ? 'muted' : 'warn'}">${has ? '已上传' : k === 'out' ? '发行日' : '要你上传'}</span></div>`; }).join('') : '<div class="muted" style="font-size:12.5px;padding:8px 0">预热物料都发完了</div>'}</div>
+    <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:12px">${t.final.done ? `<button class="btn ghost sm" data-act="prodopen">专辑内容</button>` : ''}${P.mySel || P.rec ? `<button class="btn ghost sm" data-act="pickopen">曲目</button>` : ''}${t.concept.done ? `<button class="btn ghost sm" data-act="meetopen">会议纪要</button>` : ''}</div>
+    ${cbRivalWarn(c.date, c.weeks)}
+    ${(c.res || []).length ? `<div style="margin-top:8px">${c.res.map(x => `<div class="rule"><span style="flex:1">${esc(x.label || '第' + x.w + '周')} · 《${esc(x.song || albTitle(a))}》</span><b>${x.rank === 1 ? '🏆 一位' : '第 ' + x.rank + ' 位'}</b></div>`).join('')}</div>` : ''}`;
+}
+/* 准备清单 */
+function cb3PrepHTML() { const o = prepOn(); if (!o) return ''; const { a, P, t } = o, M = P.meet3 || {};
+  const row = (ok, h, s, b) => `<div class="cb3-r"><span class="ic ${ok ? 'ok' : ''}">${ok ? '✓' : '○'}</span><div style="flex:1;min-width:0"><b>${h}</b><div class="muted" style="font-size:11.5px">${s}</div></div>${b || ''}</div>`;
+  const job = k => { const T0 = t[k]; if (!T0 || T0.skip) return ''; const dl = cb3DL(o, k), pl = prepPlanned(o, k), rd = prepReady(o, k);
+    return row(T0.done, `${CB3_JOB[k][0]}${dl && !T0.done ? ` <span class="${dl <= addDays(dkey(Date.now()), 5) ? 'warn' : 'muted'}" style="font-size:11.5px;font-weight:500">截止 ${md2(dl)}</span>` : ''}`, T0.done ? '完成' : !rd ? (k === 'photo' || k === 'promo' ? '概念定了之后' : '曲目定了之后') : `需要 ${T0.need} 小时 · 完成 ${+T0.prog.toFixed(1)} · 已排 ${+pl.toFixed(1)}`, !T0.done && rd ? `<button class="btn ghost sm" data-act="cb3s" data-k="${k}">＋ 排日程</button>` : ''); };
+  const ups = offPlan(a).filter(([, k]) => k !== 'out').concat([[0, 'out']]);
+  return `<div class="row"><h3 style="flex:1">准备清单</h3><button class="btn ghost sm" data-act="close">关闭</button></div>
+    <div class="sec-title">企划 · 你来定</div><div class="card cb3-c">
+      ${row(t.concept.done, '企划会议 · 定概念', t.concept.done ? `「${esc((P.concept || {}).name || '')}」` : M.step ? `开到第 ${M.step + 1} 项` : '概念、视觉、主打方向、拍摄时间', `<button class="btn ${t.concept.done ? 'ghost' : 'primary'} sm" data-act="meetopen">${t.concept.done ? '纪要' : '开会'}</button>`)}
+      ${row(t.final.done, '选收录曲和主打', t.final.done ? `主打《${esc(albTitle(a))}》· ${a.tracks.length} 首` : P.mySel ? '等公司确认' : P.rec ? `公司推荐了 ${P.rec.list.length} 首` : t.concept.done ? '公司在挑 demo' : '概念定了之后', P.rec || P.mySel ? `<button class="btn ghost sm" data-act="pickopen">${t.final.done ? '查看' : '试听'}</button>` : '')}</div>
+    <div class="sec-title">制作 · 公司负责</div><div class="card cb3-c">
+      ${row(t.prod.done, '编曲、混音', t.prod.done ? '完成' : prepEta(o, 'prod'), '')}${row(t.art.done, '美工', t.art.done ? '完成' : prepEta(o, 'art'), '')}</div>
+    <div class="sec-title">练习 · 排进日程</div><div class="card cb3-c">${job('rec')}${job('dance')}
+      <label class="row" style="gap:6px;font-size:12px;padding:8px 0 4px"><input type="checkbox" data-act="ppdance" ${P.dance ? 'checked' : ''} style="width:auto">主打有编舞</label></div>
+    <div class="sec-title">拍摄 · 排日程</div><div class="card cb3-c">${job('photo')}${job('mv')}${job('promo')}</div>
+    <div class="sec-title">上传封面 · 到日子官方号发</div><div class="card cb3-c">${ups.map(([dd, k]) => { const n = cb3Media(a, k).length, lk = cb3UpOpen(o, k), posted = offPosted(a, k);
+      return row(n > 0, esc(cb3Name(a, k)), `${o.c.date ? (k === 'out' ? '发行日' : 'D' + dd) + ' 公开 · ' : ''}${posted ? '已发出' : n ? (k.startsWith('cp') ? `${n} 张` : '已上传') : lk || (k === 'out' ? '不传就用默认样式' : '还没传')}`, lk && !n ? '' : `<button class="btn ghost sm" data-act="cb3up" data-k="${k}">${n ? '查看' : '上传'}</button>`); }).join('')}</div>
+    <div class="muted" style="font-size:11.5px;line-height:1.55;margin:10px 2px">封面没按时传，那一项会延期，传好了官方号马上补发；到发行还没传就不发了。录音、曲目、制作没完成，发行前 3 天公司会决定延期。</div>`; }
+/* 一键排日程 */
+function cb3SchedHTML() { const o = prepOn(), Q = UI.cb3s; if (!o || !Q) return ''; const k = Q.k, J = CB3_JOB[k], T0 = o.t[k], dl = cb3DL(o, k), today = dkey(Date.now()), left = cb3Left(o, k);
+  const days = []; for (let i = 1; i <= 7; i++) days.push(addDays(today, i)); if (!Q.dk) Q.dk = days[0];
+  const wk = d => '日一二三四五六'[parseD(d).getDay()];
+  const ex = []; for (let i = 0; i <= 40; i++) { const dd = addDays(today, i); for (const r of rulesFor(dd)) if (r.cbTask === k && r.cbAlbum === o.a.id && !o.P.log[dd + '|' + r.id]) ex.push(`<div class="rule"><span style="flex:1">${md2(dd)}（${wk(dd)}）${r.start}–${r.end}</span>${dd > today ? `<button class="link muted" data-act="cb3sdel" data-id="${r.id}" style="font-size:12px">删除</button>` : '<span class="muted" style="font-size:11.5px">今天</span>'}</div>`); }
+  return `<div class="row"><h3 style="flex:1">排进日程 · ${J[0]}</h3><button class="btn ghost sm" data-act="close">关闭</button></div>
+    <div class="muted" style="font-size:12px;margin:-4px 0 10px">需要 ${T0.need} 小时 · 还差 ${Math.ceil(left)} 小时${dl ? ` · 截止 ${md2(dl)}` : ''}</div>
+    <div class="cb3-days">${days.map(d => { const busy = rulesFor(d).length; return `<button class="cb3-day${d === Q.dk ? ' on' : ''}" data-act="cb3sd" data-d="${d}">周${wk(d)}<b>${md2(d)}</b><span>${busy ? busy + ' 个行程' : '空'}</span></button>`; }).join('')}</div>
+    <div class="field" style="margin-top:8px"><label>其他日期</label><input type="date" id="cb3-d" value="${Q.dk}" min="${addDays(today, 1)}"></div>
+    <div class="grid2"><div class="field"><label>开始</label><input type="time" id="cb3-s" value="${Q.s || J[4][0]}"></div><div class="field"><label>结束</label><input type="time" id="cb3-e" value="${Q.e || J[4][1]}"></div></div>
+    <div class="card" style="font-size:12.5px;display:grid;gap:4px"><div><span class="muted">内容</span>　${J[3]}</div><div><span class="muted">地点</span>　${J[1]}</div><div class="muted" style="font-size:11.5px">这些自动带上，不用自己填</div></div>
+    <button class="btn primary" style="width:100%;margin-top:4px" data-act="cb3sadd">加进日程</button>
+    ${ex.length ? `<div class="sec-title" style="margin-top:12px">已经排的</div><div class="card" style="padding:2px 12px">${ex.join('')}</div>` : ''}`; }
+function cb3SchedAdd() { const o = prepOn(), Q = UI.cb3s; if (!o || !Q) return; const J = CB3_JOB[Q.k], dk = $('#cb3-d').value, st = $('#cb3-s').value, en = $('#cb3-e').value;
+  if (!dk || !st || !en) return toast('日期和时间要填好'); const s0 = toMin(st), e0 = toMin(en); if (e0 <= s0) return toast('结束要晚于开始');
+  if (dk <= dkey(Date.now())) return toast('从明天开始排'); if (schedBusy(dk, s0, e0)) return toast('这个时间已经有别的行程了'); if (cb3Left(o, Q.k) < .5) return toast('已经排够了', '不用再加');
+  S.schedule.rules.push({ id: uid(), title: J[0], cat: J[2], start: st, end: en, loc: J[1], repeat: 'once', days: [], date: dk, note: `《${o.a.name}》${J[3]}`, cbTask: Q.k, cbAlbum: o.a.id, createdAt: Date.now() });
+  Q.dk = dk; Q.s = st; Q.e = en; save(); render(); openModal(cb3SchedHTML()); const dl = cb3DL(o, Q.k); toast('加进日程了', `${md2(dk)} ${st}–${en}${dl && dk > dl ? ' · 晚于截止日，可能来不及' : ''}`); }
+/* 上传封面 / 概念照 */
+function cb3UpHTML() { const o = prepOn(), k = UI.cb3up; if (!o || !k) return ''; const a = o.a, lk = cb3UpOpen(o, k), D = o.c.date;
+  const head = `<div class="row"><h3 style="flex:1">${esc(k.startsWith('cp') ? '概念照' : cb3Name(a, k))}</h3><button class="btn ghost sm" data-act="cb3prep">‹ 清单</button></div>`;
+  if (k.startsWith('cp')) { const V = cpVers(a);
+    return head + `<div class="muted" style="font-size:12px;margin:-4px 0 10px">版本叫什么、分几版都由你定（最多 4 版）。每版一天，按顺序公开。${lk ? ' ' + lk : ''}</div>
+      ${V.map((v, i) => { const posted = offPosted(a, 'cp' + (i + 1)); return `<div class="card"><div class="row" style="gap:6px"><input id="cb3-vn-${v.id}" value="${esc(v.name)}" style="flex:1;min-width:0" ${posted ? 'disabled' : ''}>${posted ? '<span class="muted" style="font-size:11.5px">已发出</span>' : `<button class="btn ghost sm" data-act="cb3vn" data-v="${v.id}">改名</button><button class="link muted" data-act="cb3vdel" data-v="${v.id}" style="font-size:12px">删除</button>`}</div>
+        <div class="muted" style="font-size:11.5px;margin:4px 0 6px">${D ? `${md2(addDays(D, (a.type === 'single' ? -8 : -13) + i))} 公开` : ''}</div>
+        <div class="pp-ph">${v.imgs.map((id, j) => `<div class="pp-pi"><img data-mid="${id}" alt="">${posted ? '' : `<button data-act="cb3cpdel" data-v="${v.id}" data-i="${j}">✕</button>`}</div>`).join('')}${posted || lk || v.imgs.length >= 9 ? '' : `<label class="pp-pi add">＋<input type="file" class="cb3-cp" data-v="${v.id}" accept="image/*" multiple hidden></label>`}</div></div>`; }).join('')}
+      ${V.length < 4 ? `<div class="row" style="gap:6px"><input id="cb3-vnew" placeholder="新版本的名字，比如 Ver. A" style="flex:1;min-width:0"><button class="btn primary sm" data-act="cb3vadd">加一版</button></div>` : ''}`; }
+  const m = (a.offMat || {})[k] || {}, posted = offPosted(a, k), day = D ? addDays(D, (offPlan(a).find(x => x[1] === k) || [0])[0]) : '';
+  return head + `<div class="muted" style="font-size:12px;margin:-4px 0 10px">${day ? `${md2(day)}${k === 'out' ? ' 18:00' : ''} 官方号公开 · ` : ''}只要传一张封面图${k === 'out' ? '，不传就用默认样式' : ''}</div>
+    <div class="card">${m.media ? `<div class="pp-ph" style="grid-template-columns:1fr;max-width:220px"><div class="pp-pi" style="aspect-ratio:1"><img data-mid="${m.media.id}" alt=""></div></div>` : `<div class="muted" style="font-size:12.5px;padding:18px 0;text-align:center">${lk || '还没传'}</div>`}
+      ${posted ? '<div class="muted" style="font-size:12px;margin-top:6px">已经发出去了</div>' : lk ? '' : `<div class="row" style="gap:8px;margin-top:8px"><span class="sp"></span>${m.media ? `<button class="link muted" data-act="offmatdel" data-k="${k}" style="font-size:12px">删除</button>` : ''}<label class="btn primary sm">${m.media ? '换一张' : '上传图片'}<input type="file" class="pp-offmat" data-k="${k}" accept="image/*" hidden></label></div>`}</div>`; }
+/* 时间表 */
+function cb3TlHTML() { const o = prepOn(); if (!o) return ''; const { c, a } = o, P = cbPlan(), today = dkey(Date.now());
+  const rows = offPlan(a).filter(([, k]) => k !== 'out').map(([dd, k]) => { const n = cb3Media(a, k).length, posted = offPosted(a, k), lk = cb3UpOpen(o, k);
+    return `<div class="cb3-n"><span class="d">D${dd}</span><span style="flex:1">${esc(cb3Name(a, k))}</span><span class="${posted || n ? 'ok' : 'warn'}">${posted ? '已发出' : n ? '已上传' : lk ? '还不能传' : '要你上传'}</span></div>`; }).join('');
+  const pr = [['D+1', '经纪人提 Challenge、练习室等企划', '等你同意'], ['每周', '音乐节目', `主打 ${c.weeks} 周`]].concat(c.follow ? [[`D+${P.followStart}`, `后续打歌《${c.follow}》`, '1 周']] : []).concat([[`D+${P.followEnd || P.promoEnd}`, '活动结束', '']]);
+  return `<div class="row"><h3 style="flex:1">时间表</h3><button class="btn ghost sm" data-act="close">关闭</button></div>
+    <div class="muted" style="font-size:12px;margin:-4px 0 10px">${c.tbd ? '日期待定' : `回归日 ${md2(c.date)}`} · 预热 ${cbTease(a)} 天</div>
+    <div class="sec-title">预热</div><div class="card" style="padding:2px 12px">${rows}</div>
+    <div class="sec-title">发行日</div><div class="card cb3-d0"><b>D-0　18:00 音源和 MV 公开</b><div class="muted" style="font-size:12px">MV 封面：${cb3Media(a, 'out').length ? '已上传' : '没传就用默认样式'}</div></div>
+    <div class="sec-title">打歌期</div><div class="card" style="padding:2px 12px">${pr.map(([d, t1, s]) => `<div class="cb3-n"><span class="d">${d}</span><span style="flex:1">${esc(t1)}</span><span class="muted">${esc(s)}</span></div>`).join('')}</div>`; }
+
+/* ---------- 企划会议（第三版）：概念、视觉、主打方向都是你自己写，团队只接话、约时间 ---------- */
+const MT3 = [['concept', '概念', 'A&R 팀장', '这次想做什么样的概念？先给它起个名字，再说说想讲的故事。'], ['visual', '视觉', '视觉总监', '视觉上想要什么感觉？颜色、场景、造型都可以说，有参考图也可以直接传。'], ['music', '主打', 'A&R 팀장', '主打歌想要什么感觉？曲风、节奏、想让大家记住的点。'], ['time', '时间', '经纪人', '']];
+function mt3(o) { const P = o.P; if (!P.meet3) { P.meet3 = { step: 0, msgs: [], ans: {}, refs: [] }; if (P.concept) { P.meet3.step = 4; P.meet3.ans = { name: P.concept.name, concept: P.concept.desc, visual: P.concept.visual || '', music: P.concept.music || '' }; } } return P.meet3; }
+function mt3Ask(o) { const M = mt3(o), s = MT3[M.step]; if (!s || M.msgs.some(m => m.q === M.step)) return;
+  if (s[0] === 'time') { const sl = mt3Slot(o); M.slot = sl; M.msgs.push({ who: '经纪人', q: M.step, text: sl ? `概念照拍摄我看了一下行程，${md2(sl[0])}（周${'日一二三四五六'[parseD(sl[0]).getDay()]}）${sl[1]}–${sl[2]} 是空的，要不要先记下来？` : '最近行程有点满，概念照拍摄你自己挑个时间排吧。' }); }
+  else M.msgs.push({ who: s[2], q: M.step, text: s[3] }); }
+function mt3Slot(o) { const dl = cb3DL(o, 'photo'), today = dkey(Date.now()); for (let i = 2; i <= 21; i++) { const dk = addDays(today, i); if (dl && dk > dl) break; if (!schedBusy(dk, 10 * 60, 16 * 60)) return [dk, '10:00', '16:00']; } return null; }
+function meet3HTML() { const o = prepOn(); if (!o) return ''; const M = mt3(o), a = o.a, done = M.step >= 4; mt3Ask(o);
+  const chips = MT3.map((s, i) => `<span class="cb3-ag ${i < M.step ? 'ok' : i === M.step ? 'on' : ''}">${i + 1} ${s[1]}${i < M.step ? ' ✓' : ''}</span>`).join('');
+  const log = M.msgs.map(m => m.me ? `<div class="mt-me">${esc(m.text)}</div>` : `<div class="mt-co"><span>${esc(m.who)}</span>${esc(m.text)}</div>`).join('');
+  const refs = (M.refs || []).length ? `<div class="pp-ph" style="justify-content:flex-end;margin:4px 0">${M.refs.map(id => `<div class="pp-pi"><img data-mid="${id}" alt=""></div>`).join('')}</div>` : '';
+  const s = MT3[M.step] || [];
+  const input = done ? `<div class="card mt-sum"><div class="muted" style="font-size:11.5px">会议纪要</div><b style="font-size:16px">${esc(M.ans.name || '')}</b><div style="font-size:12.5px;margin-top:6px;line-height:1.6"><b>故事</b>　${esc(M.ans.concept || '')}<br><b>视觉</b>　${esc(M.ans.visual || '')}<br><b>主打</b>　${esc(M.ans.music || '')}</div></div>`
+    : M.busy ? '<div class="mt-co muted">…</div>'
+    : s[0] === 'time' ? `<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px">${M.slot ? `<button class="btn primary sm" data-act="mt3time">✓ 记下来（${md2(M.slot[0])} ${M.slot[1]}）</button>` : ''}<button class="btn ghost sm" data-act="mt3self">我自己排</button></div>`
+    : `${s[0] === 'concept' ? '<input id="mt3-name" placeholder="概念名" style="width:100%;margin-top:8px">' : ''}<textarea id="mt3-in" rows="3" style="width:100%;margin-top:6px" placeholder="${s[0] === 'concept' ? '想讲的故事、想要的感觉…' : s[0] === 'visual' ? '颜色、场景、造型…' : '曲风、节奏、记忆点…'}"></textarea>
+      <div class="row" style="gap:6px;margin-top:6px">${s[0] === 'visual' ? '<label class="btn ghost sm">传参考图<input type="file" class="mt3-ref" accept="image/*" multiple hidden></label>' : ''}<span class="sp"></span><button class="btn primary sm" data-act="mt3send">说完了</button></div>`;
+  return `<div class="row"><h3 style="flex:1">企划会议</h3><button class="link" data-act="meetclose">${done ? '关闭' : '先离开'}</button></div>
+    <div class="muted" style="font-size:11.5px;margin:-4px 0 8px">《${esc(a.name)}》· STARSHIP 会议室</div><div class="row" style="gap:5px;flex-wrap:wrap;margin-bottom:10px">${chips}</div>
+    <div class="mt-log" id="mt-log">${log}${refs}</div>${input}`; }
+async function mt3Send() { const o = prepOn(); if (!o) return; const M = mt3(o), s = MT3[M.step]; if (!s || M.busy) return; const v = ($('#mt3-in')?.value || '').trim(), nm = ($('#mt3-name')?.value || '').trim().replace(/[「」《》]/g, '');
+  if (s[0] === 'concept' && !nm) return toast('给概念起个名字'); if (!v) return toast('说点什么吧');
+  if (s[0] === 'concept') M.ans.name = nm; M.ans[s[0]] = v; M.msgs.push({ me: 1, text: s[0] === 'concept' ? `「${nm}」${v}` : v }); M.busy = 1; save(); openModal(meet3HTML()); meetScroll();
+  let r = null; if (aiOn()) try { const j = await aiRaw([{ type: 'text', text: `K-pop 公司 STARSHIP 的回归企划会议。女 solo 歌手 ${S.profile.name} 在说她这次${ALB_TYPE[o.a.type] || ''}《${o.a.name}》的${s[1]}想法：「${M.msgs[M.msgs.length - 1].text}」\n你是${s[2]}。用一两句中文口语自然接话：表示听懂了，抓住她话里一个具体的点回应或补充一个很实际的执行细节（拍摄、造型、编曲上能怎么做）。不要改写她的想法，不要替她做决定，不要夸张。` }], 200, { type: 'object', additionalProperties: false, required: ['say'], properties: { say: { type: 'string' } } }, null, 'claude-haiku-5-5'); r = j && j.say; } catch (e) { }
+  M.msgs.push({ who: s[2], text: r || pick(['好，记下来了。', '明白，这个方向可以。', '懂了，我们按这个准备。']) }); M.step++; M.busy = 0; save(); openModal(meet3HTML()); meetScroll(); }
+function mt3Finish(o) { const { a, P, t } = o, M = mt3(o); M.step = 4; P.concept = { name: M.ans.name, desc: M.ans.concept, visual: M.ans.visual, music: M.ans.music, kw: [], color: (P.concept && P.concept.color) || '#4b6a93' };
+  if (!t.concept.done) t.concept = { done: true, at: dkey(Date.now()) }; if (!a.intro) a.intro = M.ans.concept;
+  pushNotif({ type: 'cb', text: `💿 《${a.name}》概念定了：${M.ans.name}`, sub: '公司会按这个方向挑 demo' }, true);
+  mgrSay([`회의 수고했어요! '${M.ans.name}' 방향으로 제작팀에 넘길게요`, `会议辛苦了！按「${M.ans.name}」这个方向交给制作组`]); save(); }
+function mt3Time(self) { const o = prepOn(); if (!o) return; const M = mt3(o);
+  if (!self && M.slot) { const [dk, st, en] = M.slot; if (!schedBusy(dk, toMin(st), toMin(en))) S.schedule.rules.push({ id: uid(), title: CB3_JOB.photo[0], cat: '物料', start: st, end: en, loc: CB3_JOB.photo[1], repeat: 'once', days: [], date: dk, note: `《${o.a.name}》${CB3_JOB.photo[3]}`, cbTask: 'photo', cbAlbum: o.a.id, createdAt: Date.now() }); M.msgs.push({ me: 1, text: `好，${md2(dk)} ${st} 可以` }, { who: '经纪人', text: '记下来了，到时候摄影棚见。' }); }
+  else M.msgs.push({ me: 1, text: '我自己排吧' }, { who: '经纪人', text: '好，记得在准备清单里排一下，截止前要拍完。' });
+  mt3Finish(o); render(); openModal(meet3HTML()); meetScroll(); }
 
 function prepStage(o) { const d = cbDay(); return d <= 0 ? '正式发行与活动期' : d <= cbTease(o.a) ? '公开预热期' : o.t.final.done ? '回归制作期' : '回归企划期'; }
 /* 每一步的预计时间按前一步实际完成的时间往后推 */
@@ -12143,7 +12307,22 @@ document.addEventListener('click', async e => {
     case 'democlose': { const L = $('#demo-ly'); if (L) { L.querySelector('audio')?.pause(); L.remove(); } break; }
     case 'kkdemo': demoOpen(t.dataset.n, t.dataset.s, UI.dmOpen ? socDisp(dms()[UI.dmOpen].p) : ''); break;
     case 'qgo': { const to = t.dataset.to; UI.wPage = ''; UI.postId = null; if (to === 'hot') { UI.tab = 'news'; UI.mPage = ''; } else if (to === 'yt') { UI.tab = 'yt'; UI.mPage = ''; } else { UI.tab = 'music'; UI.mPage = to; if (to.startsWith('alb:')) UI.mFrom = ''; } render(); window.scrollTo(0, 0); break; }
-    case 'meetopen': { const o = prepOn(); if (!o) break; UI.mgrOpen = false; UI.meet = 1; openModal(meetHTML()); meetStart(o); meetScroll(); break; }
+    case 'meetopen': { const o = prepOn(); if (!o) break; UI.mgrOpen = false; UI.meet = 1; openModal(meet3HTML()); meetScroll(); break; }
+    case 'mt3send': mt3Send(); break;
+    case 'mt3time': mt3Time(0); break;
+    case 'mt3self': mt3Time(1); break;
+    case 'cb3prep': UI.cb3up = null; UI.cb3s = null; openModal(cb3PrepHTML()); break;
+    case 'cb3tl': openModal(cb3TlHTML()); break;
+    case 'cb3s': UI.cb3s = { k: t.dataset.k }; openModal(cb3SchedHTML()); break;
+    case 'cb3sd': { const Q = UI.cb3s; if (!Q) break; Q.s = $('#cb3-s').value; Q.e = $('#cb3-e').value; Q.dk = t.dataset.d; openModal(cb3SchedHTML()); break; }
+    case 'cb3sadd': cb3SchedAdd(); break;
+    case 'cb3sdel': S.schedule.rules = S.schedule.rules.filter(r => r.id !== t.dataset.id); save(); render(); openModal(cb3SchedHTML()); break;
+    case 'cb3up': UI.cb3up = t.dataset.k; openModal(cb3UpHTML()); break;
+    case 'cb3vadd': { const o = prepOn(); if (!o) break; const n = ($('#cb3-vnew').value || '').trim(); if (!n) { toast('给这一版起个名字'); break; } const V = cpVers(o.a); if (V.length >= 4) break; V.push({ id: 'v' + uid(), name: n, imgs: [] }); save(); openModal(cb3UpHTML()); break; }
+    case 'cb3vn': { const o = prepOn(); if (!o) break; const v = cpVers(o.a).find(x => x.id === t.dataset.v), n = ($('#cb3-vn-' + t.dataset.v).value || '').trim(); if (v && n) { v.name = n; save(); toast('改好了'); } break; }
+    case 'cb3vdel': { const o = prepOn(); if (!o) break; const V = cpVers(o.a), i = V.findIndex(x => x.id === t.dataset.v); if (i < 0 || offPosted(o.a, 'cp' + (i + 1))) break; V[i].imgs.forEach(id => idbDel(id)); V.splice(i, 1); save(); openModal(cb3UpHTML()); break; }
+    case 'cb3cpdel': { const o = prepOn(); if (!o) break; const v = cpVers(o.a).find(x => x.id === t.dataset.v); if (!v) break; const [id] = v.imgs.splice(+t.dataset.i, 1); if (id) idbDel(id); save(); openModal(cb3UpHTML()); break; }
+    case 'cblib': UI.libOpen = 1; closeModal(); render(); toast('曲库在回归页最下面'); break;
     case 'meetclose': UI.meet = 0; closeModal(); render(); break;
     case 'meetpick': { const o = prepOn(); if (!o) break; const M = meetState(o), x = M.props[+t.dataset.i]; if (!x) break; M.like = +t.dataset.i; meetSay(`我比较喜欢方案 ${+t.dataset.i + 1}「${x.name}」这个方向。`); break; }
     case 'meetsend': { const v = ($('#mt-in')?.value || '').trim(); if (!v) { toast('说点什么吧'); break; } meetSay(v); break; }
@@ -12156,13 +12335,13 @@ document.addEventListener('click', async e => {
     case 'picksend': pickSend(); break;
     case 'prodopen': UI.matUp = null; openModal(prodHTML()); break;
     case 'ppsave': prodSave(); break;
-    case 'offmatdel': { const o = prepOn(); if (!o) break; const M = o.a.offMat || {}, m = M[t.dataset.k]; if (m && m.media) { idbDel(m.media.id); delete m.media; } save(); openModal(UI.matUp ? matUpHTML(UI.matUp) : prodHTML()); break; }
+    case 'offmatdel': { const o = prepOn(); if (!o) break; const M = o.a.offMat || {}, m = M[t.dataset.k]; if (m && m.media) { idbDel(m.media.id); delete m.media; } save(); openModal(UI.cb3up ? cb3UpHTML() : UI.matUp ? matUpHTML(UI.matUp) : prodHTML()); break; }
     case 'ppsched': openModal(ppSchedHTML(t.dataset.k)); break;
     case 'ppsadd': ppSchedAdd(t.dataset.k); break;
     case 'ppsupd': ppSchedUpd(t.dataset.id, t.dataset.k); break;
     case 'ppsdel': S.schedule.rules = S.schedule.rules.filter(r => r.id !== t.dataset.id); save(); render(); openModal(ppSchedHTML(t.dataset.k)); break;
     case 'matup': UI.matUp = t.dataset.k; openModal(matUpHTML(UI.matUp)); break;
-    case 'ppphdel': { const o = prepOn(); if (!o || offPosted(o.a, 'cp2')) break; const L = o.a.cphotos || []; const [id] = L.splice(+t.dataset.i, 1); if (id) idbDel(id); save(); openModal(UI.matUp ? matUpHTML(UI.matUp) : prodHTML()); break; }
+    case 'ppphdel': { const o = prepOn(); if (!o || offPosted(o.a, 'cp2')) break; const L = o.a.cphotos || []; const [id] = L.splice(+t.dataset.i, 1); if (id) idbDel(id); save(); openModal(UI.cb3up ? cb3UpHTML() : UI.matUp ? matUpHTML(UI.matUp) : prodHTML()); break; }
     case 'libadd': UI.libF = { genre: '' }; UI.libOpen = 1; render(); break;
     case 'libedit': UI.libF = { ...(cbLib().find(x => x.id === t.dataset.id) || {}) }; UI.libOpen = 1; render(); break;
     case 'libcancel': UI.libF = null; render(); break;
@@ -12683,7 +12862,15 @@ document.addEventListener('change', async e => {
     t.value = ''; renderPending();
   } else if (t.classList && t.classList.contains('pp-offmat') && t.files[0]) {
     const o = prepOn(); if (!o) return; const a = o.a, M = a.offMat || (a.offMat = {}), k = t.dataset.k, f = t.files[0], id = uid(); try { await idbPut(id, f); } catch (err) { } urlCache[id] = URL.createObjectURL(f);
-    const m = M[k] || (M[k] = {}); if (m.media) idbDel(m.media.id); m.media = { id, type: f.type.startsWith('video') ? 'video' : 'image' }; save(); openModal(UI.matUp ? matUpHTML(UI.matUp) : prodHTML()); toast('素材已放好', '到时间官方号会用这个发');
+    const m = M[k] || (M[k] = {}); if (m.media) idbDel(m.media.id); m.media = { id, type: f.type.startsWith('video') ? 'video' : 'image' }; save(); openModal(UI.cb3up ? cb3UpHTML() : UI.matUp ? matUpHTML(UI.matUp) : prodHTML()); toast('封面已放好', '到时间官方号会用这个发');
+  } else if (t.classList && t.classList.contains('cb3-cp') && t.files.length) {
+    const o = prepOn(); if (!o) return; const v = cpVers(o.a).find(x => x.id === t.dataset.v); if (!v) return;
+    for (const f of [...t.files].slice(0, 9 - v.imgs.length)) { const id = uid(); try { await idbPut(id, f); } catch (err) { } urlCache[id] = URL.createObjectURL(f); v.imgs.push(id); }
+    save(); openModal(cb3UpHTML()); toast('已上传');
+  } else if (t.classList && t.classList.contains('mt3-ref') && t.files.length) {
+    const o = prepOn(); if (!o) return; const M = mt3(o); M.refs = M.refs || [];
+    for (const f of [...t.files].slice(0, 4)) { const id = uid(); try { await idbPut(id, f); } catch (err) { } urlCache[id] = URL.createObjectURL(f); M.refs.push(id); }
+    const keep = $('#mt3-in')?.value || ''; save(); openModal(meet3HTML()); if ($('#mt3-in')) $('#mt3-in').value = keep; meetScroll();
   } else if ((t.id === 'pp-cover' || t.id === 'pp-photo') && t.files[0]) {
     const o = prepOn(); if (!o || (t.id === 'pp-cover' && o.t.rec.done) || (t.id === 'pp-photo' && offPosted(o.a, 'cp2'))) return; const a = o.a;
     if (t.id === 'pp-cover') { const id = uid(), f = t.files[0]; try { await idbPut(id, f); } catch (err) { } urlCache[id] = URL.createObjectURL(f); if (a.cover) idbDel(a.cover); a.cover = id; }
